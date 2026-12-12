@@ -165,7 +165,7 @@ function portalNav() {
   return `<a class="skip-link" href="#projects">Skip to projects</a>
   <header class="portal-nav">
     <div class="wrap portal-nav-inner">
-      <a class="portal-brand" href="#top" aria-label="Scalable Normalizing Flows home"><span class="flow-mark" aria-hidden="true"></span>Scalable Flows</a>
+      <a class="portal-brand" href="#top" aria-label="${esc(site.title)} home"><span class="flow-mark" aria-hidden="true"></span>${esc(site.title)}</a>
       <nav class="portal-nav-links" aria-label="Main navigation">${links}</nav>
       <div class="portal-nav-actions">
         ${themeToggle()}
@@ -229,7 +229,7 @@ function buildIndex() {
         <p>${esc(p.title)}</p>
       </div>`;
     const artwork = coverMedia(p, "media");
-    return `<a class="tile project-card${previewClass}" data-project="${esc(p.id)}" href="${hrefOf(p)}"${target}>
+    return `<a class="tile project-card${previewClass}" data-project="${esc(p.id)}" data-size="${esc(p.size || "sm")}" href="${hrefOf(p)}"${target}>
       ${p.previewVideo ? caption + artwork : artwork + caption}
     </a>`;
   });
@@ -248,7 +248,7 @@ function buildIndex() {
   <div class="wrap">
     <header class="research-heading">
       <h2 id="foundations-title">Foundations</h2>
-      <p>The invertible architectures that led to today’s Transformer flows.</p>
+      <p>The architectures behind today’s Transformer-based normalizing flows.</p>
     </header>
     <ol class="foundation-shelf">
       ${foundations.map((p) => `<li><a href="${p.external}" target="_blank" rel="noopener">
@@ -291,7 +291,7 @@ function buildIndex() {
   <div class="wrap">
     <div class="method-layout">
       <div class="method-text">
-        <h2 id="method-title">How flows work</h2>
+        <h2 id="method-title">How normalizing flows work</h2>
         <p>A normalizing flow learns a reversible map between data and a simple noise distribution.</p>
         <dl class="method-directions">
           <div><dt>Encode</dt><dd>Map a data point <i>x</i> to its latent coordinates <i>z</i>. The change of variables gives its exact density under the model.</dd></div>
@@ -322,8 +322,7 @@ function buildIndex() {
   </div>
 </section>`;
 
-  const titleWords = site.title.split(" ");
-  const lastWord = titleWords.pop();
+  const [titleLead, ...titleSubject] = site.title.split(" ");
   const portalHead = `
   <meta name="description" content="${esc(site.subtitle)}">
   <meta property="og:title" content="${esc(site.title)}">
@@ -344,11 +343,11 @@ ${portalNav()}
   <div class="wrap cover-layout">
     <div class="cover-copy">
       <p class="cover-kicker">${esc(site.tagline)}</p>
-      <h1 id="cover-title" class="cover-title"><span>${esc(titleWords.join(" "))}</span> <em>${esc(lastWord)}</em></h1>
+      <h1 id="cover-title" class="cover-title"><span>${esc(titleLead)}</span> <em>${esc(titleSubject.join(" "))}</em></h1>
       <p class="cover-description">${esc(site.subtitle)}</p>
       <div class="cover-actions">
         <a class="cover-primary" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
-        <a class="cover-secondary" href="#idea">How flows work <span aria-hidden="true">↗</span></a>
+        <a class="cover-secondary" href="#idea">How normalizing flows work <span aria-hidden="true">↗</span></a>
       </div>
     </div>
     <figure class="cover-art" aria-label="Animated copper ribbon sculpture">
@@ -364,7 +363,7 @@ ${portalNav()}
   <div class="wrap">
     <h2 id="projects-title">Selected projects</h2>
     ${previewPair}
-    <div class="project-gallery">
+    <div class="project-gallery" id="project-gallery">
       ${gallery.join("\n")}
     </div>
   </div>

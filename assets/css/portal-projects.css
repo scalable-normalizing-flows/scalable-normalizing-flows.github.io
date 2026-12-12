@@ -139,18 +139,75 @@
 .portal .project-gallery {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1.75rem, 3.25vw, 3.25rem) clamp(1.1rem, 2.25vw, 2.25rem);
+  grid-template-rows:
+    minmax(clamp(14rem, 21vw, 21rem), auto)
+    minmax(clamp(6rem, 8.5vw, 8.75rem), auto)
+    repeat(2, minmax(clamp(11.75rem, 15.5vw, 15.5rem), auto));
+  gap: clamp(1.5rem, 2.2vw, 2.25rem);
   margin-top: clamp(2.4rem, 4.7vw, 4.5rem);
   padding-top: clamp(1.5rem, 3vw, 3rem);
   border-top: 1px solid var(--line);
 }
-.portal .project-gallery > .project-card { grid-column: span 4; }
-.portal .project-gallery > .project-card:nth-child(n+7) { grid-column: span 3; }
+/* A two-row print beside a film and short study, then a tall plate with
+   smaller images and wide figures. Auto-placement respects reading order. */
+.portal .project-gallery > .project-card {
+  display: grid;
+  grid-column: span 3;
+  grid-template-rows: minmax(5.7rem, 1fr) auto;
+}
+.portal .project-gallery .media {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.portal .project-gallery > [data-size="lg"] { grid-column: span 7; grid-row: span 2; }
+.portal .project-gallery > [data-size="tall"] { grid-column: span 4; grid-row: span 2; }
+.portal .project-gallery > [data-size="wide"] { grid-column: span 5; }
+.portal .project-gallery > [data-project="starflow-v"] { grid-column: span 5; grid-row: auto; }
+.portal .project-gallery > [data-project="nf-cot"] { grid-column: span 5; }
+.portal .project-gallery > :is([data-project="nfm"], [data-project="tarflowlm"]) { grid-column: span 6; }
+.portal .project-gallery > :is([data-project="nf-cot"], [data-project="nfm"], [data-project="tarflowlm"]) {
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  grid-template-rows: minmax(6.2rem, auto);
+  align-items: stretch;
+  gap: clamp(.8rem, 1.4vw, 1.25rem);
+}
+.portal .project-gallery :is([data-project="nf-cot"], [data-project="nfm"], [data-project="tarflowlm"]) .project-caption {
+  align-self: center;
+  padding-block: .35rem;
+}
+.portal .project-gallery [data-size="lg"] h3 { font-size: clamp(1.8rem, 2.9vw, 2.8rem); }
+.portal .project-gallery [data-size="tall"] h3 { font-size: clamp(1.5rem, 2vw, 2.1rem); }
 .portal .project-gallery:empty { display: none; }
 
 @media (max-width: 900px) {
-  .portal .project-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .portal .project-gallery > .project-card:nth-child(n) { grid-column: auto; }
+  .portal .project-gallery {
+    grid-template-rows: none;
+    gap: clamp(1.4rem, 3vw, 2rem) clamp(.85rem, 2.3vw, 1.3rem);
+  }
+  .portal .project-gallery > .project-card[data-project] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(clamp(7rem, 19vw, 11.5rem), 1fr) auto;
+    grid-column: span 6;
+    grid-row: auto;
+    gap: 0;
+  }
+  .portal .project-gallery > .project-card:is([data-size="lg"], [data-project="tarflow"]) {
+    grid-column: 1 / -1;
+    grid-template-rows: auto auto;
+  }
+  .portal .project-gallery [data-size="lg"] .media { height: auto; aspect-ratio: 2 / 1; }
+  .portal .project-gallery [data-project="tarflow"] .media { height: auto; aspect-ratio: 3 / 1; }
+  .portal .project-gallery > .project-card:is([data-project="starflow-v"], [data-project="itarflow"], [data-project="starflow"]) {
+    grid-column: span 7;
+  }
+  .portal .project-gallery > .project-card:is([data-project="nf-cot"], [data-project="ntm"], [data-project="fae"]) {
+    grid-column: span 5;
+  }
+  .portal .project-gallery .project-card[data-project] .project-caption {
+    align-self: start;
+    padding-block: .8rem .1rem;
+  }
 }
 
 @media (max-width: 980px) {
@@ -173,17 +230,17 @@
 @media (max-width: 500px) {
   .portal .preview-pair > .project-card:first-child { width: calc(100% + 12px); margin-inline: -6px; }
   .portal .preview-pair > .project-card + .project-card { width: 94%; }
-  .portal .project-gallery { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .portal .project-gallery > .project-card {
-    display: grid;
+  .portal .project-gallery > .project-card:is([data-project="nfm"], [data-project="tarflowlm"]) {
+    grid-column: 1 / -1;
     grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
-    align-items: start;
+    grid-template-rows: minmax(5.75rem, auto);
     gap: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--line);
+    padding-block: .8rem;
+    border-top: 1px solid var(--line);
   }
-  .portal .project-gallery .media { aspect-ratio: 4 / 3; }
-  .portal .project-gallery .project-caption { padding: 0; }
+  .portal .project-gallery [data-size="lg"] .media { aspect-ratio: 1.65; }
+  .portal .project-gallery [data-project="tarflow"] .media { aspect-ratio: 2.4; }
   .portal .project-gallery .project-credit { display: grid; gap: .22rem; }
-  .portal .project-gallery .project-caption p { margin-top: .3rem; font-size: .875rem; }
+  .portal .project-gallery .project-caption p { font-size: .875rem; }
+  .portal .project-gallery .project-card:is([data-project="nfm"], [data-project="tarflowlm"]) .project-caption { padding: 0; }
 }
