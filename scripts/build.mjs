@@ -295,18 +295,32 @@ function buildIndex() {
         <h2 id="method-title">How normalizing flows work</h2>
         <p>A normalizing flow learns a reversible map between data and a simple noise distribution.</p>
         <dl class="method-directions">
-          <div><dt>Encode</dt><dd>Map a data point <i>x</i> to its latent coordinates <i>z</i>. The change of variables gives its exact density under the model.</dd></div>
-          <div><dt>Generate</dt><dd>Sample <i>z</i> from the base distribution and run the same network in reverse to produce <i>x</i>.</dd></div>
+          <div><dt>Encode</dt><dd>Map a data point <math><mi>x</mi></math> to its latent coordinates <math><mi>z</mi></math>. The change of variables gives its exact density under the model.</dd></div>
+          <div><dt>Generate</dt><dd>Sample <math><mi>z</mi></math> from the base distribution and run the same network in reverse to produce <math><mi>x</mi></math>.</dd></div>
         </dl>
-        <div class="density-law" aria-label="The data density at x equals the base density at f of x times the absolute Jacobian determinant">p<sub>X</sub>(x) = p<sub>Z</sub>(f(x)) · |det J<sub>f</sub>(x)|</div>
+        <figure class="density-law">
+          <figcaption>Change of variables</figcaption>
+          <math display="block" aria-label="The data density at x equals the base density at f of x times the absolute value of the Jacobian determinant at x.">
+            <mrow>
+              <msub><mi>p</mi><mi>X</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>
+              <mo>=</mo>
+              <msub><mi>p</mi><mi>Z</mi></msub><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo>
+              <mo lspace=".14em" rspace="0em">&InvisibleTimes;</mo>
+              <mrow class="jacobian">
+                <mo fence="true" stretchy="false">|</mo><mo form="prefix">det</mo>
+                <msub><mi>J</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo fence="true" stretchy="false">|</mo>
+              </mrow>
+            </mrow>
+          </math>
+        </figure>
       </div>
       <fieldset class="flow-demo">
         <legend>Invertible transform in two dimensions</legend>
         <input type="radio" name="flow-space" id="flow-data" checked>
         <input type="radio" name="flow-space" id="flow-noise">
         <div class="flow-controls">
-          <label for="flow-data">Data <i>x</i></label>
-          <label for="flow-noise">Noise <i>z</i></label>
+          <label for="flow-data">Data <math><mi>x</mi></math></label>
+          <label for="flow-noise">Noise <math><mi>z</mi></math></label>
         </div>
         <div class="flow-plot" aria-hidden="true">${flowPoints}</div>
       </fieldset>
