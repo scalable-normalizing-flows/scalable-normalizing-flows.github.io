@@ -94,8 +94,7 @@
   text-underline-offset: .16em;
 }
 
-/* Let each opening film keep its native frame, including the task labels.
-   Their caption panels meet on the same baseline. */
+/* Keep the task labels inside each film’s native frame. */
 .portal .portal-projects .preview-pair {
   display: grid;
   grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
@@ -111,10 +110,6 @@
 .portal .preview-pair > .project-card + .project-card .media { aspect-ratio: 48 / 25; }
 .portal .preview-pair .project-card .media video { object-fit: contain; }
 .portal .preview-pair .project-caption {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
   padding: clamp(.85rem, 1.3vw, 1.6rem) clamp(1rem, 1.65vw, 2rem);
 }
 .portal .preview-pair .project-credit { justify-content: space-between; }
@@ -166,11 +161,25 @@
 }
 .portal .project-gallery:empty { display: none; }
 
+/* Stagger the first two images below their respective films. The flexible
+   second row absorbs the difference between the films’ natural heights. */
 @media (min-width: 981px) {
-  .portal .preview-pair [data-project="nfwm"] h3 {
-    font: 400 clamp(3.4rem, 5.5vw, 7.4rem)/.98 var(--serif);
-    letter-spacing: -.045em;
+  .portal .project-wall:has(.preview-pair) {
+    display: grid;
+    --policy-width: calc((100% - var(--seam)) * .57);
+    grid-template-columns: repeat(7, minmax(0, calc((var(--policy-width) - 6 * var(--seam)) / 7))) repeat(5, minmax(0, 1fr));
+    grid-template-rows: max-content 1fr;
+    grid-auto-rows: clamp(11.75rem, 14.6vw, 21rem);
+    grid-auto-flow: row dense;
+    gap: var(--seam);
   }
+  .portal .project-wall:has(.preview-pair) > :is(.preview-pair, .project-gallery) { display: contents; }
+  .portal .preview-pair > :first-child { grid-area: 1 / 1 / 3 / 8; }
+  .portal .preview-pair > :nth-child(2) { grid-area: 1 / 8 / 2 / -1; }
+  .portal .preview-pair + .project-gallery > [data-project="starflow2"] { grid-area: 3 / 1 / 5 / 8; }
+  .portal .preview-pair + .project-gallery > [data-project="starflow-v"] { grid-area: 2 / 8 / 4 / -1; }
+  .portal .preview-pair + .project-gallery > [data-project="nf-cot"] { grid-area: 4 / 8 / 5 / 10; }
+  .portal .preview-pair + .project-gallery > [data-project="ntm"] { grid-area: 4 / 10 / 6 / -1; }
 }
 
 @media (max-width: 980px) {

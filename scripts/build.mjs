@@ -218,7 +218,9 @@ function buildIndex() {
     .filter((p) => !p.related && !p.foundation)
     .sort((a, b) => rank(a.id) - rank(b.id));
 
-  const cards = byImportance.map((p) => {
+  const hasPreviewPair = byImportance[0]?.previewVideo && byImportance[1]?.previewVideo;
+  const cards = byImportance.map((p, index) => {
+    const galleryAnchor = index === (hasPreviewPair ? 2 : 0) ? ' id="project-gallery"' : "";
     const target = isExternal(p) ? ' target="_blank" rel="noopener"' : "";
     const previewClass = p.previewVideo ? " tile-preview" : "";
     const caption = `<div class="project-caption">
@@ -229,12 +231,11 @@ function buildIndex() {
         <p>${esc(p.title)}</p>
       </div>`;
     const artwork = coverMedia(p.cardImage ? { ...p, image: p.cardImage } : p, "media");
-    return `<a class="tile project-card${previewClass}" data-project="${esc(p.id)}" data-size="${esc(p.size || "sm")}" href="${hrefOf(p)}"${target}>
+    return `<a class="tile project-card${previewClass}" data-project="${esc(p.id)}" data-size="${esc(p.size || "sm")}"${galleryAnchor} href="${hrefOf(p)}"${target}>
       ${artwork}
       ${caption}
     </a>`;
   });
-  const hasPreviewPair = byImportance[0]?.previewVideo && byImportance[1]?.previewVideo;
   const previewPair = hasPreviewPair
     ? `<div class="preview-pair">${cards.slice(0, 2).join("\n")}</div>`
     : "";
@@ -377,9 +378,11 @@ ${portalNav()}
 <section id="projects" class="portal-projects" aria-labelledby="projects-title">
   <div class="wrap">
     <h2 id="projects-title">Selected projects</h2>
-    ${previewPair}
-    <div class="project-gallery" id="project-gallery">
-      ${gallery.join("\n")}
+    <div class="project-wall">
+      ${previewPair}
+      <div class="project-gallery">
+        ${gallery.join("\n")}
+      </div>
     </div>
   </div>
 </section>
