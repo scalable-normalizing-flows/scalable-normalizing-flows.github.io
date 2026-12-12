@@ -228,9 +228,10 @@ function buildIndex() {
         </div>
         <p>${esc(p.title)}</p>
       </div>`;
-    const artwork = coverMedia(p, "media");
+    const artwork = coverMedia(p.cardImage ? { ...p, image: p.cardImage } : p, "media");
     return `<a class="tile project-card${previewClass}" data-project="${esc(p.id)}" data-size="${esc(p.size || "sm")}" href="${hrefOf(p)}"${target}>
-      ${p.previewVideo ? caption + artwork : artwork + caption}
+      ${artwork}
+      ${caption}
     </a>`;
   });
   const hasPreviewPair = byImportance[0]?.previewVideo && byImportance[1]?.previewVideo;
