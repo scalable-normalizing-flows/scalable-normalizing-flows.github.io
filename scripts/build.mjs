@@ -345,7 +345,36 @@ function buildIndex() {
   </div>
 </section>`;
 
-  const samplingVideo = versionedAsset("assets/img/portal/starflow-sampling-wide.mp4");
+  const starflowDiagrams = [
+    {
+      name: "Sampling",
+      file: "starflow-sampling-wide",
+      description: 'Draw one Gaussian vector per position. With <var>c<sub>1</sub></var> and <var>c<sub>2</sub></var> fixed, each block predicts a shift and scale from earlier outputs, generating one position at a time. The teal terms track the score (the gradient of log density). STARFlow Policy uses it to denoise actions before execution. The original image model denoises with a fine-tuned decoder.'
+    },
+    {
+      name: "Training",
+      file: "starflow-training",
+      description: 'Add a small amount of Gaussian noise to the data. Encode the noisy sequence through the shallow blocks, then the deep block. Each block receives the full sequence and computes all positions in parallel. Training maximizes the exact log likelihood of the noise-smoothed data using the Gaussian base density and each block’s change in volume.'
+    }
+  ].map(({ name, file, description }) => {
+    const id = `starflow-${name.toLowerCase()}`;
+    const video = versionedAsset(`assets/img/portal/${file}.mp4`);
+    const poster = versionedAsset(`assets/img/portal/${file}.webp`);
+    return `<article class="starflow-diagram" aria-labelledby="${id}-title">
+        <div class="diagram-heading">
+          <h3 id="${id}-title">${name}</h3>
+          <a href="${video}" target="_blank" rel="noopener" aria-label="Open ${name.toLowerCase()} video in a new tab">Open video <span aria-hidden="true">↗</span></a>
+        </div>
+        <video id="${id}" width="2128" height="1040" controls muted loop playsinline preload="none" poster="${poster}" aria-labelledby="${id}-title" aria-describedby="${id}-caption">
+          <source src="${video}" type="video/mp4">
+        </video>
+        <div class="diagram-tools" hidden>
+          <button type="button" class="diagram-playback" aria-controls="${id}" aria-label="Play ${name.toLowerCase()} video">Play</button>
+          <button type="button" class="diagram-replay" aria-controls="${id}" aria-label="Replay ${name.toLowerCase()} video">Replay</button>
+        </div>
+        <p id="${id}-caption">${description}</p>
+      </article>`;
+  }).join("\n      ");
   const starflowHTML = `<section class="research-section starflow-section" id="starflow" aria-labelledby="starflow-title">
   <div class="wrap">
     <div class="starflow-layout">
@@ -353,31 +382,16 @@ function buildIndex() {
         <h2 id="starflow-title">What is STARFlow?</h2>
         <p>STARFlow treats continuous data as a sequence of vectors. One deep autoregressive Transformer block and a few shallow blocks map that sequence to Gaussian noise. Running them in reverse generates a new sample.</p>
       </header>
-      <figure class="starflow-diagram">
-        <video id="starflow-sampling" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-sampling-wide.webp" aria-label="STARFlow sampling four continuous data positions given two conditioning tokens" aria-describedby="starflow-diagram-caption">
-          <source src="${samplingVideo}" type="video/mp4">
-        </video>
-        <figcaption>
-          <span id="starflow-diagram-caption">The conditioning tokens <var>c<sub>1</sub></var> and <var>c<sub>2</sub></var> stay fixed as each blue token feeds into the next prediction. The teal terms track the score, the gradient of the log density. STARFlow Policy uses this score to denoise each action chunk before execution. The original image model uses a fine-tuned decoder for denoising.</span>
-          <div class="diagram-tools">
-            <button type="button" class="diagram-playback" aria-controls="starflow-sampling" hidden>Play animation</button>
-            <a href="${samplingVideo}" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a>
-          </div>
-        </figcaption>
-      </figure>
-      <div class="starflow-reading">
-        <dl class="method-directions">
-          <div><dt>Sampling</dt><dd>Draw one Gaussian vector per position. Each block uses its earlier outputs to predict a shift (μ) and a positive scale (σ), then applies them to the incoming value.</dd></div>
-          <div><dt>Training</dt><dd>Start with observed data and run the blocks in the opposite order. Within each block, all positions can be processed in parallel to compute the exact likelihood of the modeled sequence.</dd></div>
-        </dl>
-        <a class="starflow-paper" href="https://arxiv.org/abs/2506.06276" target="_blank" rel="noopener">Read the STARFlow paper <span aria-hidden="true">↗</span></a>
+      <div class="starflow-diagrams">
+        ${starflowDiagrams}
       </div>
+      <a class="starflow-paper" href="https://arxiv.org/abs/2506.06276" target="_blank" rel="noopener">Read the STARFlow paper <span aria-hidden="true">↗</span></a>
     </div>
     <div class="scaling-method">
       <h3>In the original image model</h3>
       <div class="scaling-notes">
         <div><h4>Latent patches</h4><p>A pretrained encoder turns an image into a grid of continuous latents. Each patch becomes one position in the sequence.</p></div>
-        <div><h4>Noise-augmented training</h4><p>The flow learns the density of latents smoothed with Gaussian noise. A fine-tuned image decoder handles denoising.</p></div>
+        <div><h4>Noise-augmented training</h4><p>Gaussian noise is added to image latents during flow training. The image decoder is fine-tuned to reconstruct clean images from noisy latents.</p></div>
         <div><h4>Classifier-free guidance</h4><p>For class- or text-conditioned generation, guidance in the deep block trades off adherence to the condition against sample diversity.</p></div>
       </div>
       <p class="method-lineage"><a href="projects/tarflow/index.html">TARFlow</a> models image patches. <a href="projects/starflow/index.html">STARFlow</a> scales to high-resolution image latents, <a href="starflow-v/index.html">STARFlow-V</a> extends the architecture to video, and <a href="projects/starflow2/index.html">STARFlow2</a> couples it to a language model for multimodal generation.</p>
