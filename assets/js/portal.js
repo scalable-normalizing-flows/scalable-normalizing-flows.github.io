@@ -14,19 +14,28 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const visible = new Set();
   let enabled = !reduced.matches;
+  const diagram = document.getElementById("starflow-sampling");
+  const diagramButton = document.querySelector(".diagram-playback");
+  let diagramEnabled = enabled;
+
+  function setGlobalMotion(value) {
+    enabled = value;
+    diagramEnabled = value;
+    updateMotion();
+  }
+
   function updateMotion() {
     const label = enabled ? "Pause animations" : "Play animations";
     button.setAttribute("aria-label", label);
     button.title = label;
     button.classList.toggle("is-playing", enabled);
     for (const video of visible) {
-      if (!enabled || document.hidden) {
+      if (document.hidden || !(video === diagram ? diagramEnabled : enabled)) {
         video.pause();
       } else if (video.paused) {
         video.play().catch(error => {
           if (error.name === "NotAllowedError" && video.id === "cover-motion" && enabled) {
-            enabled = false;
-            updateMotion();
+            setGlobalMotion(false);
           }
         });
       }
@@ -48,14 +57,24 @@
   } else {
     videos.forEach(video => visible.add(video));
   }
-  button.addEventListener("click", () => {
-    enabled = !enabled;
-    updateMotion();
-  });
-  reduced.addEventListener("change", () => {
-    enabled = !reduced.matches;
-    updateMotion();
-  });
+  if (diagram && diagramButton) {
+    diagram.controls = false;
+    diagramButton.hidden = false;
+    function updateDiagramButton() {
+      diagramButton.textContent = diagram.paused ? "Play animation" : "Pause animation";
+    }
+    diagram.addEventListener("play", updateDiagramButton);
+    diagram.addEventListener("pause", updateDiagramButton);
+    diagram.addEventListener("emptied", updateDiagramButton);
+    diagramButton.addEventListener("click", () => {
+      diagramEnabled = diagram.paused;
+      if (diagramEnabled) diagram.play().catch(updateDiagramButton);
+      else diagram.pause();
+      updateDiagramButton();
+    });
+  }
+  button.addEventListener("click", () => setGlobalMotion(!enabled));
+  reduced.addEventListener("change", () => setGlobalMotion(!reduced.matches));
   document.addEventListener("visibilitychange", updateMotion);
   button.hidden = false;
   updateMotion();

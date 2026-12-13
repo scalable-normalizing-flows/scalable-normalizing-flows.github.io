@@ -33,6 +33,7 @@
     "Video",
     "Language",
     "Multimodal",
+    "Robotics",
     "Theory",
     "Related"
   ],
@@ -678,6 +679,7 @@
       "venue": "arXiv 2026",
       "year": 2026,
       "categories": [
+        "Robotics",
         "Multimodal"
       ],
       "image": "deng2026starflowpolicy.jpg",

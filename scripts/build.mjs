@@ -160,7 +160,7 @@ function socials() {
 }
 
 function portalNav() {
-  const links = [["projects", "Projects"], ["idea", "Method"], ["foundations", "Foundations"], ["research", "Publications"]]
+  const links = [["projects", "Projects"], ["idea", "Normalizing Flows"], ["starflow", "STARFlow"], ["foundations", "Foundations"], ["research", "Publications"]]
     .map(([id, label]) => `<a href="#${id}">${label}</a>`).join("\n");
   return `<a class="skip-link" href="#projects">Skip to projects</a>
   <header class="portal-nav">
@@ -336,14 +336,41 @@ function buildIndex() {
         <div class="flow-plot" aria-hidden="true">${flowPoints}</div>
       </fieldset>
     </div>
-    <div class="scaling-method">
-      <h3>Scaling with Transformers</h3>
-      <div class="scaling-notes">
-        <div><h4>Deep and shallow blocks</h4><p>A deep autoregressive block carries most of the capacity. Shallow blocks with alternating scan directions model local detail.</p></div>
-        <div><h4>Noise-augmented training</h4><p>Gaussian noise smooths the training distribution. A denoising step after sampling recovers fine detail.</p></div>
-        <div><h4>Classifier-free guidance</h4><p>Guidance in the deep block adjusts the balance between fidelity to a condition and sample diversity.</p></div>
+  </div>
+</section>`;
+
+  const starflowHTML = `<section class="research-section starflow-section" id="starflow" aria-labelledby="starflow-title">
+  <div class="wrap">
+    <div class="starflow-layout">
+      <header class="method-text">
+        <h2 id="starflow-title">What is STARFlow?</h2>
+        <p>STARFlow treats continuous data as a sequence of vectors. One deep autoregressive Transformer block and a few shallow blocks map that sequence to Gaussian noise. Running them in reverse generates a new sample.</p>
+      </header>
+      <figure class="starflow-diagram">
+        <video id="starflow-sampling" width="1200" height="900" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-sampling.webp" aria-label="STARFlow sampling four continuous data positions" aria-describedby="starflow-diagram-caption">
+          <source src="assets/img/portal/starflow-sampling.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          <button type="button" class="diagram-playback" aria-controls="starflow-sampling" hidden>Play animation</button>
+          <span id="starflow-diagram-caption">Four data positions pass through one deep block and two shallow blocks. Each arrow shows the scan direction. BOS marks the start of a pass.</span>
+        </figcaption>
+      </figure>
+      <div class="starflow-reading">
+        <dl class="method-directions">
+          <div><dt>Sampling</dt><dd>Draw one Gaussian vector per position. Each block uses its earlier outputs to predict a shift (μ) and a positive scale (σ), then applies them to the incoming value.</dd></div>
+          <div><dt>Training</dt><dd>Start with observed data and run the blocks in the opposite order. Within each block, all positions can be processed in parallel to compute the exact likelihood of the modeled sequence.</dd></div>
+        </dl>
+        <a class="starflow-paper" href="https://arxiv.org/abs/2506.06276" target="_blank" rel="noopener">Read the STARFlow paper <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="method-lineage"><a href="projects/tarflow/index.html">TARFlow</a> models image patches. <a href="projects/starflow/index.html">STARFlow</a> scales to high-resolution image latents, <a href="starflow-v/index.html">STARFlow-V</a> extends to causal video, and <a href="projects/starflow2/index.html">STARFlow2</a> couples a flow to a language model for multimodal generation.</p>
+    </div>
+    <div class="scaling-method">
+      <h3>In the original image model</h3>
+      <div class="scaling-notes">
+        <div><h4>Latent patches</h4><p>A pretrained encoder turns an image into a grid of continuous latents. Each patch becomes one position in the sequence.</p></div>
+        <div><h4>Noise-augmented training</h4><p>The flow learns the density of latents smoothed with Gaussian noise. A fine-tuned image decoder handles denoising.</p></div>
+        <div><h4>Classifier-free guidance</h4><p>For class- or text-conditioned generation, guidance in the deep block trades off adherence to the condition against sample diversity.</p></div>
+      </div>
+      <p class="method-lineage"><a href="projects/tarflow/index.html">TARFlow</a> models image patches. <a href="projects/starflow/index.html">STARFlow</a> scales to high-resolution image latents, <a href="starflow-v/index.html">STARFlow-V</a> extends the architecture to video, and <a href="projects/starflow2/index.html">STARFlow2</a> couples it to a language model for multimodal generation.</p>
     </div>
   </div>
 </section>`;
@@ -398,6 +425,8 @@ ${portalNav()}
 </section>
 
 ${ideaHTML}
+
+${starflowHTML}
 
 ${foundationStrip}
 
