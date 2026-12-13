@@ -161,6 +161,57 @@
 }
 .portal .project-gallery:empty { display: none; }
 
+/* Pair each figure with selectable text from the same multimodal example. */
+.portal .card-examples {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 1px;
+  background: #c4bdb0;
+}
+.portal .card-example {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  margin: 0;
+  background: #f1eee6;
+  color: #252522;
+}
+.portal .example-image {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.portal .example-image img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.portal .card-example figcaption {
+  padding: clamp(.55rem, .9vw, 1.1rem) var(--edge);
+}
+.portal .example-direction {
+  display: block;
+  margin-bottom: .3rem;
+  color: #83432d;
+  font: 600 .7rem/1.15 var(--mono);
+}
+.portal .card-example p {
+  margin: 0;
+  font-size: clamp(.81rem, 1.05vw, 1.09rem);
+  line-height: 1.25;
+}
+.portal .card-example .example-answer {
+  margin-top: .32rem;
+  padding-left: .5em;
+  border-left: 2px solid #bd6749;
+  font-weight: 600;
+}
 /* Stagger the first two images below their respective films. The flexible
    second row absorbs the difference between the films’ natural heights. */
 @media (min-width: 981px) {
@@ -206,7 +257,7 @@
     grid-row: auto;
   }
   .portal .project-gallery > .project-card[data-project="ntm"] { grid-row: auto; }
-  .portal .project-gallery { grid-template-rows: clamp(12rem, 53vw, 18rem); }
+  .portal .project-gallery { grid-template-rows: clamp(17.75rem, 67vw, 22rem); }
   .portal .project-credit { gap: .2rem .45rem; }
   .portal .project-gallery .project-caption { padding: .5rem .65rem .6rem; }
   .portal .project-gallery .project-caption p { font-size: .78rem; }

@@ -230,7 +230,17 @@ function buildIndex() {
         </div>
         <p>${esc(p.title)}</p>
       </div>`;
-    const artwork = coverMedia(p.cardImage ? { ...p, image: p.cardImage } : p, "media");
+    const artwork = p.cardExamples
+      ? `<div class="card-examples">${p.cardExamples.map(example => `
+        <figure class="card-example">
+          <div class="example-image"><img src="${imgBase}${esc(example.image)}" alt="${esc(example.alt)}" loading="lazy"></div>
+          <figcaption>
+            <span class="example-direction">${esc(example.direction)}</span>
+            <p><q>${esc(example.prompt)}</q></p>${example.answer ? `
+            <p class="example-answer">${esc(example.answer)}</p>` : ""}
+          </figcaption>
+        </figure>`).join("")}</div>`
+      : coverMedia(p, "media");
     return `<a class="tile project-card${previewClass}" data-project="${esc(p.id)}" data-size="${esc(p.size || "sm")}"${galleryAnchor} href="${hrefOf(p)}"${target}>
       ${artwork}
       ${caption}

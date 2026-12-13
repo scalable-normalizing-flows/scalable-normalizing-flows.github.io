@@ -185,7 +185,21 @@
       ],
       "featured": true,
       "image": "shen2026starflow2.png",
-      "cardImage": "starflow2-generation-samples.webp",
+      "cardExamples": [
+        {
+          "direction": "Image → Text",
+          "image": "starflow2-pets.webp",
+          "alt": "A cat and two dogs sitting side by side on grass.",
+          "prompt": "How many dogs are there in the image?",
+          "answer": "There are two dogs in the image."
+        },
+        {
+          "direction": "Text → Image",
+          "image": "starflow2-astronaut.webp",
+          "alt": "STARFlow2’s illustration of an astronaut among glowing purple mushrooms.",
+          "prompt": "A tiny astronaut explores a garden of oversized glowing mushrooms…"
+        }
+      ],
       "abstract": "Deep generative models have advanced rapidly across text and vision, motivating unified multimodal systems that can understand, reason over, and generate interleaved text-image sequences. Most existing approaches combine autoregressive language modeling with diffusion-based image generators, inheriting a structural mismatch between causal text generation and iterative visual denoising. We observe that autoregressive normalizing flows are autoregressive Transformers--sharing the same causal mask, KV-cache mechanism, and left-to-right structure as LLMs--making them the most natural paradigm for true unified multimodal generation. We present STARFlow2, built on the Pretzel architecture that vertically interleaves a pretrained VLM stream with a TarFlow stream via residual skip connections, both operating under the same causal mask. Combined with a deep-shallow flow design and a unified FAE latent space, STARFlow2 enables cache-friendly interleaved generation where both text and visual outputs directly enter the KV-cache without re-encoding. Experiments demonstrate strong performance across image generation and multimodal understanding benchmarks, validating autoregressive flows as a viable foundation for unified multimodal modeling.",
       "links": {
         "arxiv": "https://arxiv.org/abs/2605.08029"
@@ -240,6 +254,7 @@
           "images": [
             "starflow2-t8.jpg",
             "starflow2-t9.jpg",
+            "starflow2-generation-samples.webp",
             "starflow2-t10.jpg",
             "starflow2-t11.jpg"
           ]
