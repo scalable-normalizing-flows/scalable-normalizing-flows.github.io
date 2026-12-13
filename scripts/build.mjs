@@ -4,6 +4,7 @@
 // Usage: node scripts/build.mjs   (run from the web/ dir or anywhere)
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,6 +20,11 @@ const esc = (s = "") =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const isVideo = (img) => img && img.toLowerCase().endsWith(".mp4");
+
+function versionedAsset(path) {
+  const hash = createHash("sha256").update(readFileSync(join(ROOT, path))).digest("hex");
+  return `${path}?v=${hash.slice(0, 10)}`;
+}
 
 // Recency key: arXiv ids encode YYMM in the first 4 digits and a submission
 // sequence after the dot (e.g. 2605.08078). We fold both into one comparable
@@ -386,9 +392,9 @@ function buildIndex() {
   <meta property="og:image" content="https://starflow-v.github.io/assets/img/portal/manifold.webp">
   <meta name="theme-color" content="#0a0a10">
   <link rel="icon" href="assets/img/portal/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/portal.css">
-  <link rel="stylesheet" href="assets/css/portal-projects.css">
-  <link rel="stylesheet" href="assets/css/portal-research.css">`;
+  <link rel="stylesheet" href="${versionedAsset("assets/css/portal.css")}">
+  <link rel="stylesheet" href="${versionedAsset("assets/css/portal-projects.css")}">
+  <link rel="stylesheet" href="${versionedAsset("assets/css/portal-research.css")}">`;
   const html = `<!doctype html>
 <html lang="en" data-theme="light">
 ${head(`${site.title} — ${site.tagline}`, "", portalHead)}
@@ -456,7 +462,7 @@ ${items}
 </footer>
 
 <script src="assets/js/filter.js"></script>
-<script src="assets/js/portal.js"></script>
+<script src="${versionedAsset("assets/js/portal.js")}"></script>
 <script src="assets/js/theme.js"></script>
 </body>
 </html>`;
