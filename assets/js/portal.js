@@ -59,6 +59,8 @@
   }
   if (diagram && diagramButton) {
     diagram.controls = false;
+    diagram.defaultPlaybackRate = 0.65;
+    diagram.playbackRate = diagram.defaultPlaybackRate;
     diagramButton.hidden = false;
     function updateDiagramButton() {
       diagramButton.textContent = diagram.paused ? "Play animation" : "Pause animation";

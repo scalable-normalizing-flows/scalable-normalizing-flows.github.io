@@ -10,7 +10,7 @@
   <meta property="og:title" content="Scalable Normalizing Flows">
   <meta property="og:description" content="From image synthesis to robot actions, these models learn an invertible map between data and noise.">
   <meta property="og:image" content="https://starflow-v.github.io/assets/img/portal/manifold.webp">
-  <meta name="theme-color" content="#111211">
+  <meta name="theme-color" content="#0a0a10">
   <link rel="icon" href="assets/img/portal/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/portal.css">
   <link rel="stylesheet" href="assets/css/portal-projects.css">
@@ -255,12 +255,15 @@
         <p>STARFlow treats continuous data as a sequence of vectors. One deep autoregressive Transformer block and a few shallow blocks map that sequence to Gaussian noise. Running them in reverse generates a new sample.</p>
       </header>
       <figure class="starflow-diagram">
-        <video id="starflow-sampling" width="1200" height="900" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-sampling.webp" aria-label="STARFlow sampling four continuous data positions" aria-describedby="starflow-diagram-caption">
-          <source src="assets/img/portal/starflow-sampling.mp4" type="video/mp4">
+        <video id="starflow-sampling" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-sampling-wide.webp" aria-label="STARFlow sampling four continuous data positions given two conditioning tokens" aria-describedby="starflow-diagram-caption">
+          <source src="assets/img/portal/starflow-sampling-wide.mp4" type="video/mp4">
         </video>
         <figcaption>
-          <button type="button" class="diagram-playback" aria-controls="starflow-sampling" hidden>Play animation</button>
-          <span id="starflow-diagram-caption">Four data positions pass through one deep block and two shallow blocks. Each arrow shows the scan direction. BOS marks the start of a pass.</span>
+          <span id="starflow-diagram-caption">The two conditioning tokens <var>c<sub>1</sub></var> and <var>c<sub>2</sub></var> stay fixed. Each new blue token feeds into the next prediction. The teal terms track the gradient of the log density, used for optional denoising when the flow is trained with Gaussian smoothing.</span>
+          <div class="diagram-tools">
+            <button type="button" class="diagram-playback" aria-controls="starflow-sampling" hidden>Play animation</button>
+            <a href="assets/img/portal/starflow-sampling-wide.mp4" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a>
+          </div>
         </figcaption>
       </figure>
       <div class="starflow-reading">
