@@ -131,7 +131,7 @@
 .portal .project-gallery > [data-project="starflow-v"] { grid-column: span 4; }
 .portal .project-gallery > [data-size="wide"] { grid-column: span 6; }
 .portal .project-gallery > [data-project="fae"] { grid-column: span 2; }
-.portal .project-gallery > [data-project="starflow"] { grid-column: span 4; }
+.portal .project-gallery > [data-project="tarflow"] { grid-column: span 4; }
 
 /* Photos fill their tile. Diagrams have their own paper area above the caption
    so axes, labels and arrows are visible all the way to the edges. */
@@ -180,6 +180,7 @@
   .portal .preview-pair + .project-gallery > [data-project="starflow-v"] { grid-area: 2 / 8 / 4 / -1; }
   .portal .preview-pair + .project-gallery > [data-project="nf-cot"] { grid-area: 4 / 8 / 5 / 10; }
   .portal .preview-pair + .project-gallery > [data-project="ntm"] { grid-area: 4 / 10 / 6 / -1; }
+  .portal .preview-pair + .project-gallery > [data-project="nfm"] { grid-column: 7 / span 3; }
 }
 
 @media (max-width: 980px) {
@@ -200,7 +201,7 @@
 }
 @media (max-width: 600px) {
   .portal .project-gallery { grid-auto-rows: clamp(10.4rem, 37vw, 14rem); }
-  .portal .project-gallery > .project-card:is([data-size="lg"], [data-project="tarflow"]) {
+  .portal .project-gallery > .project-card:is([data-size="lg"], [data-project="starflow"]) {
     grid-column: 1 / -1;
     grid-row: auto;
   }
@@ -209,7 +210,7 @@
   .portal .project-credit { gap: .2rem .45rem; }
   .portal .project-gallery .project-caption { padding: .5rem .65rem .6rem; }
   .portal .project-gallery .project-caption p { font-size: .78rem; }
-  .portal .project-gallery > :not([data-size="lg"], [data-project="tarflow"]) .project-caption p {
+  .portal .project-gallery > :not([data-size="lg"], [data-project="starflow"]) .project-caption p {
     position: absolute;
     width: 1px;
     height: 1px;
