@@ -345,6 +345,7 @@ function buildIndex() {
   </div>
 </section>`;
 
+  const samplingVideo = versionedAsset("assets/img/portal/starflow-sampling-wide.mp4");
   const starflowHTML = `<section class="research-section starflow-section" id="starflow" aria-labelledby="starflow-title">
   <div class="wrap">
     <div class="starflow-layout">
@@ -354,13 +355,13 @@ function buildIndex() {
       </header>
       <figure class="starflow-diagram">
         <video id="starflow-sampling" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-sampling-wide.webp" aria-label="STARFlow sampling four continuous data positions given two conditioning tokens" aria-describedby="starflow-diagram-caption">
-          <source src="assets/img/portal/starflow-sampling-wide.mp4" type="video/mp4">
+          <source src="${samplingVideo}" type="video/mp4">
         </video>
         <figcaption>
-          <span id="starflow-diagram-caption">The two conditioning tokens <var>c<sub>1</sub></var> and <var>c<sub>2</sub></var> stay fixed. Each new blue token feeds into the next prediction. The teal terms track the gradient of the log density, used for optional denoising when the flow is trained with Gaussian smoothing.</span>
+          <span id="starflow-diagram-caption">The conditioning tokens <var>c<sub>1</sub></var> and <var>c<sub>2</sub></var> stay fixed as each blue token feeds into the next prediction. The teal terms track the score, the gradient of the log density. STARFlow Policy uses this score to denoise each action chunk before execution. The original image model uses a fine-tuned decoder for denoising.</span>
           <div class="diagram-tools">
             <button type="button" class="diagram-playback" aria-controls="starflow-sampling" hidden>Play animation</button>
-            <a href="assets/img/portal/starflow-sampling-wide.mp4" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a>
+            <a href="${samplingVideo}" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a>
           </div>
         </figcaption>
       </figure>
