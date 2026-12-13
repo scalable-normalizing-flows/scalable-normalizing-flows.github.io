@@ -57,10 +57,8 @@
     const diagram = { enabled };
     diagrams.set(video, diagram);
     video.controls = false;
-    if (video.id === "starflow-sampling") {
-      video.defaultPlaybackRate = 0.65;
-      video.playbackRate = video.defaultPlaybackRate;
-    }
+    video.defaultPlaybackRate = 0.65;
+    video.playbackRate = video.defaultPlaybackRate;
     card.querySelector(".diagram-tools").hidden = false;
     function updateButton() {
       const action = video.paused ? "Play" : "Pause";

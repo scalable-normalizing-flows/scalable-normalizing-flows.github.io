@@ -255,7 +255,21 @@
         <p>STARFlow treats continuous data as a sequence of vectors. One deep autoregressive Transformer block and a few shallow blocks map that sequence to Gaussian noise. Running them in reverse generates a new sample.</p>
       </header>
       <div class="starflow-diagrams">
-        <article class="starflow-diagram" aria-labelledby="starflow-sampling-title">
+        <article class="starflow-diagram" aria-labelledby="starflow-training-title">
+        <div class="diagram-heading">
+          <h3 id="starflow-training-title">Training</h3>
+          <a href="assets/img/portal/starflow-training.mp4?v=77ad0c18e9" target="_blank" rel="noopener" aria-label="Open training video in a new tab">Open video <span aria-hidden="true">↗</span></a>
+        </div>
+        <video id="starflow-training" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-training.webp?v=f83d7add25" aria-labelledby="starflow-training-title" aria-describedby="starflow-training-caption">
+          <source src="assets/img/portal/starflow-training.mp4?v=77ad0c18e9" type="video/mp4">
+        </video>
+        <div class="diagram-tools" hidden>
+          <button type="button" class="diagram-playback" aria-controls="starflow-training" aria-label="Play training video">Play</button>
+          <button type="button" class="diagram-replay" aria-controls="starflow-training" aria-label="Replay training video">Replay</button>
+        </div>
+        <p id="starflow-training-caption">Add a small amount of Gaussian noise to the data. Follow the decoding path in reverse, from the shallow blocks to the deep Transformer. Each block undoes the shifts and scales at all positions in parallel. The teal log-determinants and the Gaussian log density sum to the exact log likelihood of the noisy data, which training maximizes.</p>
+      </article>
+      <article class="starflow-diagram" aria-labelledby="starflow-sampling-title">
         <div class="diagram-heading">
           <h3 id="starflow-sampling-title">Sampling</h3>
           <a href="assets/img/portal/starflow-sampling-wide.mp4?v=7c13d5745b" target="_blank" rel="noopener" aria-label="Open sampling video in a new tab">Open video <span aria-hidden="true">↗</span></a>
@@ -268,20 +282,6 @@
           <button type="button" class="diagram-replay" aria-controls="starflow-sampling" aria-label="Replay sampling video">Replay</button>
         </div>
         <p id="starflow-sampling-caption">Draw one Gaussian vector per position. With <var>c<sub>1</sub></var> and <var>c<sub>2</sub></var> fixed, each block predicts a shift and scale from earlier outputs, generating one position at a time. The teal terms track the score (the gradient of log density). STARFlow Policy uses it to denoise actions before execution. The original image model denoises with a fine-tuned decoder.</p>
-      </article>
-      <article class="starflow-diagram" aria-labelledby="starflow-training-title">
-        <div class="diagram-heading">
-          <h3 id="starflow-training-title">Training</h3>
-          <a href="assets/img/portal/starflow-training.mp4?v=8c0429ab89" target="_blank" rel="noopener" aria-label="Open training video in a new tab">Open video <span aria-hidden="true">↗</span></a>
-        </div>
-        <video id="starflow-training" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-training.webp?v=b489656ac8" aria-labelledby="starflow-training-title" aria-describedby="starflow-training-caption">
-          <source src="assets/img/portal/starflow-training.mp4?v=8c0429ab89" type="video/mp4">
-        </video>
-        <div class="diagram-tools" hidden>
-          <button type="button" class="diagram-playback" aria-controls="starflow-training" aria-label="Play training video">Play</button>
-          <button type="button" class="diagram-replay" aria-controls="starflow-training" aria-label="Replay training video">Replay</button>
-        </div>
-        <p id="starflow-training-caption">Add a small amount of Gaussian noise to the data. Encode the noisy sequence through the shallow blocks, then the deep block. Each block receives the full sequence and computes all positions in parallel. Training maximizes the exact log likelihood of the noise-smoothed data using the Gaussian base density and each block’s change in volume.</p>
       </article>
       </div>
       <a class="starflow-paper" href="https://arxiv.org/abs/2506.06276" target="_blank" rel="noopener">Read the STARFlow paper <span aria-hidden="true">↗</span></a>
@@ -520,7 +520,7 @@
 </footer>
 
 <script src="assets/js/filter.js"></script>
-<script src="assets/js/portal.js?v=df2d32c730"></script>
+<script src="assets/js/portal.js?v=a80686ef0e"></script>
 <script src="assets/js/theme.js"></script>
 </body>
 </html>

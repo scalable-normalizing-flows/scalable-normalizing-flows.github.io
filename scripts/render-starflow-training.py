@@ -13,6 +13,7 @@ import os
 import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from collections import deque
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from sysconfig import get_paths
@@ -24,18 +25,18 @@ from matplotlib.texmanager import TexManager
 W, H = 1064, 520
 SCALE, OUTPUT_SCALE, MATH_SIZE, FPS = 4, 2, 26, 60
 WHITE, INK, SECONDARY = "#ffffff", "#1d1d1f", "#65656b"
-SURFACE, RULE, SLOT = "#f5f5f7", "#dedee3", "#c9c9cf"
+SURFACE, SLOT = "#f5f5f7", "#c9c9cf"
 BLUE, BLUE_TINT, TEAL = "#0066cc", "#eaf3fc", "#096c62"
 NAVY, SAGE, LAVENDER = "#293d53", "#b9dcd3", "#cbc9df"
 REST, SOURCE, ACTIVE = (SURFACE, INK), (BLUE_TINT, BLUE), (BLUE, WHITE)
-LEFT, COLUMNS, PITCH, SIDEBAR = 23, (394, 456, 518, 580), 62, 685
+LEFT, RIGHT = 22, 738
+COLUMNS = (395, 456, 517, 578)
+PITCH = COLUMNS[1] - COLUMNS[0]
 BOS = COLUMNS[0] - PITCH
 REVERSE_BOS = COLUMNS[-1] + PITCH
-WORLD = (0, 280, 560, 840)
+SHALLOW_LEFT, NOTE = BOS - 34, 699
 SYMBOLS = ("z", "u", "v", r"\tilde{x}")
 COLORS = (NAVY, SAGE, LAVENDER)
-BLOCK_LABELS = ("Deep Transformer", "First shallow block", "Final shallow block")
-CONTEXT = (r"c_1,c_2,\;\bm{u}_{<i}", r"\bm{v}_{>i}", r"\tilde{\bm{x}}_{<i}")
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "assets/img/portal"
 
 
@@ -51,6 +52,12 @@ def ease(t):
     """A fade or short move that starts and stops at rest."""
     t = clamp(t)
     return t * t * (3 - 2 * t)
+
+
+def glide(t):
+    """Match the sampling animation's camera motion and settling time."""
+    t = clamp(t) * 9
+    return (1 - (1 + t + t * t / 2) * math.exp(-t)) / (1 - 50.5 * math.exp(-9))
 
 
 def between(a, b, t):
@@ -105,27 +112,24 @@ def math_mask(source):
 
 
 class Stage:
-    def __init__(self, offset):
-        self.offset = offset
+    def __init__(self):
         self.image = Image.new("RGB", px(W, H), WHITE)
         self.draw = ImageDraw.Draw(self.image)
 
     def text(self, x, y, value, size, color=INK, face="regular", anchor="lm"):
         self.draw.text(
-            px(x, y - self.offset),
+            px(x, y),
             value,
             font=font(size, face),
             fill=color,
             anchor=anchor,
         )
 
-    def rect(self, left, top, right, bottom, color, radius=0, outline=None, width=1):
+    def rect(self, left, top, right, bottom, color, radius=0):
         self.draw.rounded_rectangle(
-            px(left, top - self.offset, right, bottom - self.offset),
+            px(left, top, right, bottom),
             radius=round(radius * SCALE),
             fill=color,
-            outline=outline,
-            width=max(1, round(width * SCALE)),
         )
 
     def arrow(self, x, tail, tip, color, weight=2.5, head=(12, 12)):
@@ -136,11 +140,7 @@ class Stage:
         way = 1 if tip > tail else -1
         # An arrow still growing out of its tail keeps the head's proportions.
         width, depth = (v * min(1, reach / (1.6 * head[1])) * SCALE for v in head)
-        x, tail, tip = (
-            x * SCALE,
-            (tail - self.offset) * SCALE,
-            (tip - self.offset) * SCALE,
-        )
+        x, tail, tip = x * SCALE, tail * SCALE, tip * SCALE
         r, corner = weight / 2 * SCALE, 0.7 * SCALE
         base, notch = tip - way * depth, 0.28 * depth
         if reach * SCALE > depth + r:
@@ -178,7 +178,7 @@ class Stage:
 
     def math(self, x, y, source, color=INK, anchor="center"):
         mask = math_mask(source)
-        left, center_y = px(x, y - self.offset)
+        left, center_y = px(x, y)
         if anchor == "center":
             left -= mask.width // 2
         elif anchor == "right":
@@ -214,212 +214,308 @@ class Stage:
         self.rect(x - 18, y + 12, x + 18, y + 14, color, 1)
 
 
-def panel_heading(s, y, label):
-    s.text(SIDEBAR, y, label, 29, INK, "medium")
+@dataclass(frozen=True)
+class Layout:
+    rows: tuple  # z, u, v, noisy data
+    tops: tuple  # deep, sage, lavender
+    heights: tuple
+
+    def move_to(self, target, t):
+        def lerp(source, destination):
+            return tuple(between(a, b, t) for a, b in zip(source, destination))
+
+        return Layout(
+            lerp(self.rows, target.rows),
+            lerp(self.tops, target.tops),
+            lerp(self.heights, target.heights),
+        )
 
 
-def opening(p):
-    s = Stage(0)
-    s.text(LEFT, 91, "Training data", 25, INK, "medium")
-    s.text(LEFT, 198, "Small noise", 25, INK, "medium")
-    s.text(LEFT, 379, "Smoothed data", 25, INK, "medium")
+# The full stack stays on screen, even during a focus change. The compact
+# pose, chip centers, bar widths and focused bar heights match the decoder.
+COMPACT = Layout((25, 127, 231, 316), (52, 185, 265), (30, 20, 18))
+FOCUS = (
+    Layout((25, 331, 409, 485), (107, 360, 438), (188, 20, 18)),
+    Layout((31, 207, 387, 473), (62, 300, 421), (91, 32, 18)),
+    Layout((25, 127, 231, 455), (52, 185, 352), (30, 20, 27)),
+)
+AFFINE_Y = (73, 261, 291)
+NOISE_Y, DATA_Y, OBJECTIVE_Y = 391, 473, 426
+BASE_DENSITY = r"\log\mathcal{N}(\bm{z};0,I)"
+NOISY_INPUT = r"\tilde{\bm{x}}=\bm{x}+\eta\bm{\epsilon}"
+
+
+def chip_row(s, y, symbol, style, **settings):
     for i, x in enumerate(COLUMNS, 1):
-        s.token(x, 91, "x", i)
-        s.math(x, 198, rf"\eta\epsilon_{{{i}}}", BLUE)
-        s.empty(x, 379)
-    panel_heading(s, 90, "Gaussian smoothing")
-    s.math(SIDEBAR, 165, r"\bm{x}+\eta\bm{\epsilon}=\tilde{\bm{x}}", INK, "left")
-    s.math(SIDEBAR, 248, r"\bm{\epsilon}\sim\mathcal{N}(0,I)", SECONDARY, "left")
-    s.text(SIDEBAR, 305, "Small noise scale", 23, SECONDARY, "medium")
-    s.math(SIDEBAR + 221, 305, r"\eta", BLUE)
-    feed = ease((p - 0.12) / 0.29)
-    if 0 < feed < 1:
-        for i, x in enumerate(COLUMNS, 1):
-            s.variable(
-                x,
-                between(115, 240, feed),
-                "x",
-                i,
-                tint(WHITE, BLUE, math.sin(math.pi * feed)),
+        s.token(x, y, symbol, i, style, **settings)
+
+
+def start_chip(s, x, y, glow):
+    fill, ink = blend((SURFACE, SECONDARY), SOURCE, glow)
+    s.rect(x - 27, y - 21.5, x + 27, y + 21.5, fill, 8)
+    s.text(x, y, "BOS", 19, ink, "medium", "mm")
+
+
+def stack(s, layout, filled_from, glow=0, reading=0):
+    for block, color in enumerate(COLORS):
+        top, height = layout.tops[block], layout.heights[block]
+        left = SHALLOW_LEFT if block else LEFT
+        s.rect(left, top, RIGHT, top + height, color, 7 if block else 8)
+        if block == 0:
+            size = between(23, 30, clamp((height - 30) / 61))
+            s.text(
+                (LEFT + RIGHT) / 2,
+                top + height / 2,
+                "Deep Transformer",
+                size,
+                WHITE,
+                "medium",
+                "mm",
             )
-    emit = ease((p - 0.36) / 0.18)
-    land = ease((p - 0.55) / 0.29)
-    if emit:
-        for i, x in enumerate(COLUMNS, 1):
-            s.token(x, between(260, 379, land), SYMBOLS[3], i, ACTIVE, opacity=emit)
-    return s.image
 
+    z, u, _, noisy = layout.rows
+    s.text(LEFT, z, "Gaussian base", 24, INK, "medium")
+    s.math(202, z, r"p_0=\mathcal{N}(0,I)", SECONDARY, "left")
+    s.text(LEFT, u - 13, "Conditioning", 23, INK, "medium")
+    s.text(LEFT, u + 13, "prefix", 23, INK, "medium")
+    for i in (1, 2):
+        s.token(BOS - (3 - i) * PITCH, u, "c", i)
+    s.text(LEFT, noisy, "Noisy data", 24, INK, "medium")
 
-def row(s, row_index, y, style=REST, empty=False, prefix=1):
-    if not -45 < y < H + 45:
-        return
-    if row_index == 0:
-        s.text(LEFT, y, "Base noise", 25, INK, "medium")
-    elif row_index == 1 and prefix:
-        ink = tint(WHITE, INK, prefix)
-        s.text(LEFT, y - 13, "Conditioning", 23, ink, "medium")
-        s.text(LEFT, y + 13, "prefix", 23, ink, "medium")
-        for i in (1, 2):
-            s.token(BOS - (3 - i) * PITCH, y, "c", i, opacity=prefix)
-    elif row_index == 3:
-        s.text(LEFT, y, "Smoothed data", 25, INK, "medium")
-    if row_index and prefix:
-        bx = REVERSE_BOS if row_index == 2 else BOS
-        s.rect(bx - 27, y - 21.5, bx + 27, y + 21.5, tint(WHITE, SURFACE, prefix), 8)
-        s.text(bx, y, "BOS", 19, tint(WHITE, SECONDARY, prefix), "medium", "mm")
-    for i, x in enumerate(COLUMNS, 1):
-        if empty:
-            s.empty(x, y)
+    for row, y in enumerate(layout.rows):
+        if row:
+            start_chip(
+                s,
+                REVERSE_BOS if row == 2 else BOS,
+                y,
+                reading if row == filled_from else 0,
+            )
+        if row < filled_from:
+            for x in COLUMNS:
+                s.empty(x, y)
+        elif row == 0:
+            for i, x in enumerate(COLUMNS, 1):
+                s.variable(x, y, "z", i, tint(SECONDARY, BLUE, glow))
         else:
-            s.token(x, y, SYMBOLS[row_index], i, style)
+            style = REST
+            if row == filled_from:
+                style = blend(blend(REST, SOURCE, reading), ACTIVE, glow)
+            chip_row(s, y, SYMBOLS[row], style)
 
 
-def positions(block, pan=0, overview=0):
-    # Move the previous output row into the next block's input position.
-    # Compress the whole stack after the last block, keeping every token full size.
-    ys = [w - WORLD[block + 1] + 379 + 280 * pan for w in WORLD]
-    return [between(y, 48 + 126 * k, overview) for k, y in enumerate(ys)]
-
-
-def backbone(s, layer, y, overview=0, opacity=1):
-    h = between(72 if layer == 0 else 48, 37 if layer == 0 else 31, overview)
-    if not -h < y < H + h:
-        return
-    left = LEFT if layer == 0 else BOS - 35
-    s.rect(left, y - h / 2, 663, y + h / 2, tint(WHITE, COLORS[layer], opacity), 8)
-    s.text(
-        (left + 663) / 2,
-        y,
-        BLOCK_LABELS[layer],
-        between(26, 22, overview),
-        tint(WHITE, WHITE if layer == 0 else NAVY, opacity),
-        "medium",
-        "mm",
-    )
-
-
-def stage_info(s, block):
-    panel_heading(s, 87, "Parallel encoding")
-    sig_in, sig_out = SYMBOLS[block + 1], SYMBOLS[block]
-    equation = rf"{sig_out}_i=\displaystyle\frac{{{sig_in}_i-\mu_i}}{{\sigma_i}}"
-    s.math(SIDEBAR, 165, equation, INK, "left")
-    s.text(SIDEBAR, 249, "Causal context", 24, SECONDARY, "medium")
-    s.math(SIDEBAR, 290, CONTEXT[block], INK, "left")
-    s.text(SIDEBAR, 375, "Log-determinant", 24, SECONDARY, "medium")
+def noise_row(s, opacity):
+    s.text(LEFT, DATA_Y, "Training data", 24, tint(WHITE, INK, opacity), "medium")
+    chip_row(s, DATA_Y, "x", (INK, WHITE), opacity=opacity)
+    s.text(LEFT, NOISE_Y, "Small noise", 24, tint(WHITE, SECONDARY, opacity), "medium")
     s.math(
-        SIDEBAR,
-        431,
-        rf"\ell_{block+1}=-\sum_{{i,d}}\log\sigma_{{{block+1},i,d}}",
-        TEAL,
+        202,
+        NOISE_Y,
+        r"\epsilon\sim\mathcal{N}(0,I)",
+        tint(WHITE, SECONDARY, opacity),
         "left",
     )
+    for i, x in enumerate(COLUMNS, 1):
+        s.math(x, NOISE_Y, rf"+\eta\epsilon_{{{i}}}", tint(WHITE, BLUE, opacity))
 
 
-def summary_info(s):
-    panel_heading(s, 80, "Exact log likelihood")
-    s.math(
-        SIDEBAR, 153, r"\log p_{\theta,\eta}(\tilde{\bm{x}}\mid c_1,c_2)", INK, "left"
-    )
-    s.math(SIDEBAR, 220, r"=\log\mathcal{N}(\bm{z};0,I)", INK, "left")
-    s.math(SIDEBAR + 15, 279, r"+\,\ell_3+\ell_2+\ell_1", TEAL, "left")
-    s.text(SIDEBAR, 376, "Maximize over", 24, SECONDARY, "medium")
-    s.text(SIDEBAR, 408, "the training data.", 24, SECONDARY, "medium")
+def add_noise(s, t):
+    noisy = COMPACT.rows[3]
+    stack(s, COMPACT, 4)
+    noise_row(s, 1)
+    s.math(NOTE, noisy, NOISY_INPUT, INK, "left")
+    # The four observations move up together, meeting independent noise
+    # at the same height as the decoder's final denoising operation.
+    rise = ease((t - 0.14) / 0.36)
+    if 0 < rise < 1:
+        chip_row(
+            s,
+            between(DATA_Y, NOISE_Y, rise),
+            "x",
+            SOURCE,
+            halo=True,
+            opacity=1 - ease((rise - 0.66) / 0.34),
+        )
+    emit = ease((t - 0.45) / 0.10)
+    if emit:
+        landing = glide((t - 0.52) / 0.31)
+        chip_row(
+            s,
+            between(NOISE_Y, noisy, landing),
+            SYMBOLS[3],
+            ACTIVE,
+            halo=landing < 1,
+            opacity=emit,
+            scale=between(0.85, 1, emit),
+        )
 
 
-def pass_pose(block, progress=1, pan=0, overview=0):
-    s = Stage(0)
-    ys = positions(block, pan, overview)
-    for k in range(3):
-        if k <= block or overview:
-            opacity = 1 - ease((pan - 0.74) / 0.24) if k == block else 1
-            backbone(s, k, (ys[k] + ys[k + 1]) / 2, overview, opacity)
-    # An unseen output above the camera is never pre-populated during a pan.
-    # The active input prefix is kept fixed while the four data positions move.
-    arrived = progress >= 0.90
-    for k, y in enumerate(ys):
-        prefix = 1 if k > block or overview else pan if k == block else 0
-        row(s, k, y, empty=k < block or (k == block and not arrived), prefix=prefix)
-    if progress < 1:
-        input_y, out_y = ys[block + 1], ys[block]
-        center = (input_y + out_y) / 2
-        feed = ease((progress - 0.08) / 0.28)
-        if 0 < feed < 1:
-            for i, x in enumerate(COLUMNS, 1):
-                s.arrow(
-                    x,
-                    input_y - 28,
-                    between(input_y - 28, center + 40, feed),
-                    BLUE,
-                    2.5,
-                    (11, 11),
-                )
-                s.token(
-                    x,
-                    input_y,
-                    SYMBOLS[block + 1],
-                    i,
-                    blend(REST, SOURCE, math.sin(math.pi * feed)),
-                )
-        # Every inverse and every destination chip moves on the exact same clock.
-        emit = ease((progress - 0.34) / 0.15)
-        rise = ease((progress - 0.50) / 0.34)
-        cool = ease((progress - 0.82) / 0.18)
-        if emit:
-            for i, x in enumerate(COLUMNS, 1):
-                s.token(
-                    x,
-                    between(center - 44, out_y, rise),
-                    SYMBOLS[block],
-                    i,
-                    blend(ACTIVE, REST, cool),
-                    opacity=emit,
-                )
-    if overview == 1:
-        summary_info(s)
-    elif not pan and not overview:
-        stage_info(s, block)
+def log_term(block):
+    return rf"\ell_{{{block+1}}}"
+
+
+def log_change(s, layout, block, opacity=1, detail=0):
+    # Since sigma is the decoding scale, encoding contributes -log(sigma).
+    y = layout.rows[block + 1]
+    s.math(NOTE, y, log_term(block), tint(WHITE, TEAL, opacity), "left")
+    if detail:
+        rhs = rf"=-\sum_{{i,d}}\log \sigma_{{{block+1},i,d}}"
+        s.math(NOTE + 34, y, rhs, tint(WHITE, INK, detail), "left")
+
+
+def refocus(s, block, t):
+    previous = COMPACT if block == 2 else FOCUS[block + 1]
+    if block == 2:
+        # Fold the two operands into their sum before expanding the bottom bar.
+        noise_row(s, 1 - ease(t / 0.35))
+        travel = glide((t - 0.32) / 0.68)
     else:
-        # Cross-fade only the explanatory copy, keeping the physical camera move continuous.
-        old, new = Stage(0), Stage(0)
-        stage_info(old, block)
-        if overview:
-            summary_info(new)
+        travel = glide(t)
+    layout = previous.move_to(FOCUS[block], travel)
+    stack(s, layout, block + 1, glow=1 - ease(t))
+    if block == 2:
+        s.math(NOTE, layout.rows[3], NOISY_INPUT, INK, "left")
+    for completed in range(block + 1, 3):
+        detail = 1 - ease(t) if completed == block + 1 else 0
+        log_change(s, layout, completed, detail=detail)
+
+
+def encode(s, block, t):
+    layout = FOCUS[block]
+    from_y, to_y = layout.rows[block + 1], layout.rows[block]
+    top, height = layout.tops[block], layout.heights[block]
+    middle = AFFINE_Y[block]
+    cue = min(ease(t / 0.09), 1 - ease((t - 0.37) / 0.18))
+    stack(s, layout, block + 1, reading=cue)
+
+    # As in decoding, the BOS and shifted inputs predict mu and sigma.
+    # In training they are all available at once, in the same causal order.
+    shift = PITCH if block == 1 else -PITCH
+    params = min(ease((t - 0.12) / 0.11), 1 - ease((t - 0.37) / 0.07))
+    for i, x in enumerate(COLUMNS, 1):
+        start = x + shift
+        if cue:
+            bottom = top + height
+            tip = between(from_y - 24, bottom + 1, ease(t / 0.14))
+            s.arrow(start, from_y - 24, tip, tint(WHITE, BLUE, cue))
+        if params:
+            drift = glide((t - 0.17) / 0.19)
+            s.math(
+                between(start, x, drift),
+                between(top - 16, middle, drift),
+                rf"\scriptstyle\mu_{{{i}}}\;\sigma_{{{i}}}",
+                tint(WHITE, BLUE, params),
+            )
+
+    # The inverse of mu + sigma * input. Show the vector operation beside
+    # four blue result chips, then lift them into the preceding row.
+    emit = ease((t - 0.41) / 0.08)
+    if emit:
+        driver = (r"\bm{u}", r"\bm{v}", r"\tilde{\bm{x}}")[block]
+        inverse = rf"({driver}-\bm{{\mu}})\oslash\bm{{\sigma}}"
+        ink = tint(WHITE, INK, emit * (1 - ease((t - 0.65) / 0.12)))
+        if block == 1:
+            s.math(COLUMNS[-1] + 38, middle, "=" + inverse, ink, "left")
         else:
-            stage_info(new, block - 1)
-        box = (round((SIDEBAR - 5) * SCALE), 0, W * SCALE, H * SCALE)
-        mixed = Image.blend(old.image.crop(box), new.image.crop(box), pan or overview)
-        s.image.paste(mixed, box[:2])
-    return s.image
+            s.math(COLUMNS[0] - 38, middle, inverse + "=", ink, "right")
+        travel = glide((t - 0.65) / 0.26)
+        chip_row(
+            s,
+            between(middle, to_y, travel),
+            SYMBOLS[block],
+            ACTIVE,
+            halo=0 < travel < 1,
+            opacity=emit,
+            scale=between(0.85, 1, emit),
+        )
+
+    for completed in range(block + 1, 3):
+        log_change(s, layout, completed)
+    if block == 2 and t < 0.65:
+        s.math(
+            NOTE, from_y, NOISY_INPUT, tint(INK, WHITE, ease((t - 0.57) / 0.08)), "left"
+        )
+    reveal = ease((t - 0.65) / 0.12)
+    if reveal:
+        log_change(s, layout, block, reveal, reveal)
 
 
-INTRO, CROSS, BEAT, PAN, OVERVIEW, HOLD, RESET = 168, 33, 165, 40, 48, 165, 39
-FRAME_COUNT = INTRO + CROSS + 3 * BEAT + 2 * PAN + OVERVIEW + HOLD + RESET
-POSTER_FRAME = round(INTRO * 0.95)
+def likelihood(s, t):
+    travel = glide(t / 0.31)
+    layout = FOCUS[0].move_to(COMPACT, travel)
+    stack(s, layout, 0, glow=1 - travel)
+    if travel < 1:
+        chip_row(s, layout.rows[0], "z", blend(ACTIVE, (WHITE, SECONDARY), travel))
+    # Assemble the likelihood below the stack. Echo each term in place
+    # so an equation never travels across the data it describes.
+    label = ease((t - 0.25) / 0.11)
+    base = ease((t - 0.34) / 0.1)
+    s.math(
+        NOTE,
+        layout.rows[0],
+        BASE_DENSITY,
+        tint(WHITE, INK, travel * (1 - base)),
+        "left",
+    )
+    lhs = r"\log p_\theta(\tilde{\bm{x}}\mid c_1,c_2)="
+    x_base = 280 + math_mask(lhs).width / SCALE + 9
+    if label:
+        s.text(
+            LEFT,
+            OBJECTIVE_Y,
+            "Exact log likelihood",
+            24,
+            tint(WHITE, INK, label),
+            "medium",
+        )
+        s.math(280, OBJECTIVE_Y, lhs, tint(WHITE, INK, label), "left")
+        s.math(x_base, OBJECTIVE_Y, BASE_DENSITY, tint(WHITE, INK, base), "left")
+    first_plus = x_base + math_mask(BASE_DENSITY).width / SCALE + 9
+    for block in range(3):
+        add = ease((t - 0.43 - 0.075 * block) / 0.09)
+        log_change(
+            s, layout, block, 1 - 0.38 * add, detail=1 - travel if block == 0 else 0
+        )
+        if add:
+            x = first_plus + 59 * block
+            s.math(x, OBJECTIVE_Y, "+", tint(WHITE, INK, add), "left")
+            s.math(
+                x + 27,
+                OBJECTIVE_Y - 9 * (1 - add),
+                log_term(block),
+                tint(WHITE, TEAL, add),
+                "left",
+            )
+
+
+# Match the sampling loop length. Only the focus moves between passes.
+INTRO, SHIFT, PASS, SUMMARY, RESET = 156, 42, 168, 219, 54
+FRAME_COUNT = INTRO + 3 * (SHIFT + PASS) + SUMMARY + RESET
+# Both posters show the lavender block in the same pose, in opposite directions.
+POSTER_FRAME = INTRO + SHIFT + round(PASS * 0.54)
 
 
 def render(frame):
+    s = Stage()
     if frame < INTRO:
-        return opening(frame / INTRO)
+        add_noise(s, frame / INTRO)
+        return s.image
     frame -= INTRO
-    if frame < CROSS:
-        return Image.blend(opening(1), pass_pose(2, 0), ease(frame / CROSS))
-    frame -= CROSS
     for block in (2, 1, 0):
-        if frame < BEAT:
-            return pass_pose(block, frame / BEAT)
-        frame -= BEAT
-        if block:
-            if frame < PAN:
-                return pass_pose(block, pan=ease(frame / PAN))
-            frame -= PAN
-    if frame < OVERVIEW:
-        return pass_pose(0, overview=ease(frame / OVERVIEW))
-    frame -= OVERVIEW
-    if frame < HOLD:
-        return pass_pose(0, overview=1)
-    return Image.blend(
-        pass_pose(0, overview=1), opening(0), ease((frame - HOLD) / RESET)
-    )
+        if frame < SHIFT:
+            refocus(s, block, frame / SHIFT)
+            return s.image
+        frame -= SHIFT
+        if frame < PASS:
+            encode(s, block, frame / PASS)
+            return s.image
+        frame -= PASS
+    if frame < SUMMARY:
+        likelihood(s, frame / SUMMARY)
+        return s.image
+    likelihood(s, 1)
+    opening = Stage()
+    add_noise(opening, 0)
+    return Image.blend(s.image, opening.image, ease((frame - SUMMARY) / RESET))
 
 
 def video_frame(index):

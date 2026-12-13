@@ -347,14 +347,14 @@ function buildIndex() {
 
   const starflowDiagrams = [
     {
+      name: "Training",
+      file: "starflow-training",
+      description: 'Add a small amount of Gaussian noise to the data. Follow the decoding path in reverse, from the shallow blocks to the deep Transformer. Each block undoes the shifts and scales at all positions in parallel. The teal log-determinants and the Gaussian log density sum to the exact log likelihood of the noisy data, which training maximizes.'
+    },
+    {
       name: "Sampling",
       file: "starflow-sampling-wide",
       description: 'Draw one Gaussian vector per position. With <var>c<sub>1</sub></var> and <var>c<sub>2</sub></var> fixed, each block predicts a shift and scale from earlier outputs, generating one position at a time. The teal terms track the score (the gradient of log density). STARFlow Policy uses it to denoise actions before execution. The original image model denoises with a fine-tuned decoder.'
-    },
-    {
-      name: "Training",
-      file: "starflow-training",
-      description: 'Add a small amount of Gaussian noise to the data. Encode the noisy sequence through the shallow blocks, then the deep block. Each block receives the full sequence and computes all positions in parallel. Training maximizes the exact log likelihood of the noise-smoothed data using the Gaussian base density and each block’s change in volume.'
     }
   ].map(({ name, file, description }) => {
     const id = `starflow-${name.toLowerCase()}`;
