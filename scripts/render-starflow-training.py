@@ -244,6 +244,10 @@ OBJECTIVE_Y = 426
 BASE_DENSITY = r"\log\mathcal{N}(\bm{z};0,I)"
 NOISY_INPUT = r"\tilde{\bm{x}}=\bm{x}+\eta\bm{\epsilon}"
 LOG_DET = r"\log|\det J_b|"
+BLOCK_LOG_DETS = tuple(
+    rf"\log|\det J_{{{source}\to {target}}}|"
+    for source, target in zip(SYMBOLS[1:], SYMBOLS)
+)
 
 
 def chip_row(s, y, symbol, style, **settings):
@@ -268,7 +272,19 @@ def causal_arrow(s, y, rightward, ink):
     s.draw.polygon(head, fill=ink)
 
 
-def stack(s, layout, filled_from, glow=0, reading=0):
+def log_change(s, layout, block, opacity=1, detail=0):
+    # Encoding divides by sigma, so the log of the diagonal contributes -log(sigma).
+    label = BLOCK_LOG_DETS[block]
+    y = layout.rows[block + 1]
+    s.math(NOTE, y, label, tint(WHITE, TEAL, opacity), "left")
+    if detail:
+        rhs_x = NOTE + math_mask(label).width / SCALE + 7
+        s.math(
+            rhs_x, y, r"=-\sum_{i,d}\log\sigma_{i,d}", tint(WHITE, INK, detail), "left"
+        )
+
+
+def stack(s, layout, filled_from, glow=0, reading=0, last_detail=0):
     for block, color in enumerate(COLORS):
         top, height = layout.tops[block], layout.heights[block]
         left = SHALLOW_LEFT if block else LEFT
@@ -315,6 +331,10 @@ def stack(s, layout, filled_from, glow=0, reading=0):
                 style = blend(blend(REST, SOURCE, reading), ACTIVE, glow)
             chip_row(s, y, SYMBOLS[row], style)
 
+    # Each completed encoding block keeps its contribution beside its input row.
+    for block in range(filled_from, len(COLORS)):
+        log_change(s, layout, block, detail=last_detail if block == filled_from else 0)
+
 
 def add_noise(s, t):
     stack(s, COMPACT, 4)
@@ -343,24 +363,13 @@ def add_noise(s, t):
         )
 
 
-def log_change(s, y, opacity):
-    # J_b maps this block's inputs toward the Gaussian base. The diagonal
-    # entries are reciprocal decoding scales, since encoding divides by sigma.
-    s.math(NOTE, y, LOG_DET, tint(WHITE, TEAL, opacity), "left")
-    rhs_x = NOTE + math_mask(LOG_DET).width / SCALE + 7
-    s.math(
-        rhs_x, y, r"=-\sum_{i,d}\log\sigma_{b,i,d}", tint(WHITE, INK, opacity), "left"
-    )
-
-
 def refocus(s, block, t):
     previous = COMPACT if block == 2 else FOCUS[block + 1]
     layout = previous.move_to(FOCUS[block], glide(t))
-    stack(s, layout, block + 1, glow=1 - ease(t))
+    outgoing = 1 - ease(t)
+    stack(s, layout, block + 1, glow=outgoing, last_detail=outgoing)
     if block == 2:
         s.math(NOTE, layout.rows[3], NOISY_INPUT, INK, "left")
-    else:
-        log_change(s, layout.rows[block + 2], 1 - ease(t))
 
 
 def trace_arrow(s, corners, progress, color):
@@ -526,18 +535,16 @@ def encode(s, block, t):
         )
     reveal = ease((t - (0.65 if block == 2 else 0.42)) / 0.12)
     if reveal:
-        log_change(s, from_y, reveal)
+        log_change(s, layout, block, opacity=reveal, detail=reveal)
 
 
 def likelihood(s, t):
     travel = glide(t / 0.31)
     layout = FOCUS[0].move_to(COMPACT, travel)
-    stack(s, layout, 0, glow=1 - travel)
+    stack(s, layout, 0, glow=1 - travel, last_detail=1 - travel)
     if travel < 1:
         chip_row(s, layout.rows[0], "z", blend(ACTIVE, (WHITE, SECONDARY), travel))
     # Assemble the likelihood below the stack with one sum over the blocks.
-    if travel < 1:
-        log_change(s, layout.rows[1], 1 - travel)
     label = ease((t - 0.25) / 0.11)
     base = ease((t - 0.34) / 0.1)
     s.math(
