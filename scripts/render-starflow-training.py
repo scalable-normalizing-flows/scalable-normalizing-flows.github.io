@@ -363,18 +363,100 @@ def refocus(s, block, t):
         log_change(s, layout.rows[block + 2], 1 - ease(t))
 
 
+def noisy_input_path(s, from_y, middle, inverse, t):
+    """Bring the observed sequence and predicted parameters into the inverse."""
+    opacity = ease((t - 0.21) / 0.08) * (1 - ease((t - 0.72) / 0.10))
+    if not opacity:
+        return
+
+    chip_row(s, from_y, SYMBOLS[3], blend(REST, SOURCE, opacity))
+    color = tint(WHITE, BLUE, opacity)
+    edge, join = from_y - 22, from_y - 45
+    stems = ease((t - 0.21) / 0.08)
+    for x in COLUMNS:
+        s.rect(x - 1.4, between(edge, join, stems), x + 1.4, edge, color, 1.4)
+
+    # Anchor the arrowhead under x in the actual TeX expression. Its shaft
+    # stays to the left of the lavender block; the block gets causal context.
+    expression_left = COLUMNS[0] - 38 - math_mask(inverse + "=").width / SCALE
+    operand = r"\tilde{\bm{x}}"
+    operand_x = (
+        expression_left
+        + (math_mask("(" + operand).width - math_mask(operand).width / 2) / SCALE
+    )
+    sweep = ease((t - 0.25) / 0.13)
+    if sweep:
+        s.rect(
+            between(COLUMNS[-1], operand_x, sweep),
+            join - 1.4,
+            COLUMNS[-1] + 1.4,
+            join + 1.4,
+            color,
+            1.4,
+        )
+
+    rise = ease((t - 0.38) / 0.15)
+    if rise:
+        tip = between(join, middle + 17, rise)
+        s.arrow(operand_x, join + 1, tip, color, 3, (13, 12))
+        label = ease((t - 0.37) / 0.05) * (1 - ease((t - 0.51) / 0.04))
+        if label:
+            s.math(operand_x, tip - 17, operand, tint(WHITE, BLUE, label))
+
+    # The per-position predictions form two vectors. Dock each at its own
+    # operand at the same time as the separate data arrow reaches x.
+    group = ease((t - 0.32) / 0.06) * (1 - ease((t - 0.51) / 0.04))
+    if group:
+        arrive = ease((t - 0.34) / 0.17)
+        center = (COLUMNS[0] + COLUMNS[-1]) / 2
+        for term, prefix, offset in (
+            (r"\bm{\mu}", "(" + operand + r"-\bm{\mu}", -20),
+            (r"\bm{\sigma}", inverse, 20),
+        ):
+            end = (
+                expression_left
+                + (math_mask(prefix).width - math_mask(term).width / 2) / SCALE
+            )
+            s.math(
+                between(center + offset, end, arrive),
+                between(middle + 13, middle, arrive),
+                term,
+                tint(WHITE, BLUE, group),
+            )
+
+
 def encode(s, block, t):
     layout = FOCUS[block]
     from_y, to_y = layout.rows[block + 1], layout.rows[block]
     top, height = layout.tops[block], layout.heights[block]
     middle = AFFINE_Y[block]
-    cue = min(ease(t / 0.09), 1 - ease((t - 0.37) / 0.18))
+    first = block == 2
+    driver = (r"\bm{u}", r"\bm{v}", r"\tilde{\bm{x}}")[block]
+    inverse = rf"({driver}-\bm{{\mu}})\oslash\bm{{\sigma}}"
+    if first:
+        cue = min(ease(t / 0.09), 1 - ease((t - 0.20) / 0.08))
+        params_end, equation_at, emit_at, lift_at, lift_duration = (
+            0.30,
+            0.51,
+            0.59,
+            0.75,
+            0.21,
+        )
+    else:
+        cue = min(ease(t / 0.09), 1 - ease((t - 0.37) / 0.18))
+        params_end, equation_at, emit_at, lift_at, lift_duration = (
+            0.37,
+            0.41,
+            0.41,
+            0.65,
+            0.26,
+        )
     stack(s, layout, block + 1, reading=cue)
 
     # As in decoding, the BOS and shifted inputs predict mu and sigma.
     # In training they are all available at once, in the same causal order.
     shift = PITCH if block == 1 else -PITCH
-    params = min(ease((t - 0.12) / 0.11), 1 - ease((t - 0.37) / 0.07))
+    params = min(ease((t - 0.12) / 0.11), 1 - ease((t - params_end) / 0.07))
     for i, x in enumerate(COLUMNS, 1):
         start = x + shift
         if cue:
@@ -390,18 +472,21 @@ def encode(s, block, t):
                 tint(WHITE, BLUE, params),
             )
 
+    if first:
+        noisy_input_path(s, from_y, middle, inverse, t)
+
     # The inverse of mu + sigma * input. Show the vector operation beside
     # four blue result chips, then lift them into the preceding row.
-    emit = ease((t - 0.41) / 0.08)
-    if emit:
-        driver = (r"\bm{u}", r"\bm{v}", r"\tilde{\bm{x}}")[block]
-        inverse = rf"({driver}-\bm{{\mu}})\oslash\bm{{\sigma}}"
-        ink = tint(WHITE, INK, emit * (1 - ease((t - 0.65) / 0.12)))
+    equation = ease((t - equation_at) / 0.08)
+    if equation:
+        ink = tint(WHITE, INK, equation * (1 - ease((t - lift_at) / 0.12)))
         if block == 1:
             s.math(COLUMNS[-1] + 38, middle, "=" + inverse, ink, "left")
         else:
             s.math(COLUMNS[0] - 38, middle, inverse + "=", ink, "right")
-        travel = glide((t - 0.65) / 0.26)
+    emit = ease((t - emit_at) / 0.08)
+    if emit:
+        travel = glide((t - lift_at) / lift_duration)
         chip_row(
             s,
             between(middle, to_y, travel),
@@ -465,7 +550,7 @@ def likelihood(s, t):
 INTRO, SHIFT, PASS, SUMMARY, RESET = 156, 42, 168, 219, 54
 FRAME_COUNT = INTRO + 3 * (SHIFT + PASS) + SUMMARY + RESET
 # Both posters show the lavender block in the same pose, in opposite directions.
-POSTER_FRAME = INTRO + SHIFT + round(PASS * 0.54)
+POSTER_FRAME = INTRO + SHIFT + round(PASS * 0.68)
 
 
 def render(frame):

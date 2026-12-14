@@ -349,7 +349,7 @@ function buildIndex() {
     {
       name: "Training",
       file: "starflow-training",
-      description: 'Add a little Gaussian noise to the data and follow the decoding path in reverse. With the full sequence known, each block predicts all shifts and scales in parallel under its causal mask. The Gaussian log density plus the log-determinants of the encoding Jacobians (teal) gives the exact log likelihood that training maximizes.'
+      description: 'Add a little Gaussian noise to the data. The purple block predicts shifts and scales from causal context. The blue arrow carries the four noisy inputs into the same calculation in parallel. Subtract the predicted shift from each input and divide by its scale to obtain <var>v</var>. Training maximizes the Gaussian log density plus the log-determinants of the encoding Jacobians (teal).'
     },
     {
       name: "Sampling",
