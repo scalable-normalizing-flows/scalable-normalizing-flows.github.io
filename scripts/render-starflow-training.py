@@ -240,7 +240,7 @@ FOCUS = (
     Layout((25, 127, 231, 455), (52, 185, 352), (30, 20, 27)),
 )
 AFFINE_Y = (73, 261, 291)
-NOISE_Y, DATA_Y, OBJECTIVE_Y = 391, 473, 426
+OBJECTIVE_Y = 426
 BASE_DENSITY = r"\log\mathcal{N}(\bm{z};0,I)"
 NOISY_INPUT = r"\tilde{\bm{x}}=\bm{x}+\eta\bm{\epsilon}"
 LOG_DET = r"\log|\det J_b|"
@@ -316,49 +316,30 @@ def stack(s, layout, filled_from, glow=0, reading=0):
             chip_row(s, y, SYMBOLS[row], style)
 
 
-def noise_row(s, opacity):
-    s.text(LEFT, DATA_Y, "Training data", 24, tint(WHITE, INK, opacity), "medium")
-    chip_row(s, DATA_Y, "x", (INK, WHITE), opacity=opacity)
-    s.text(LEFT, NOISE_Y, "Small noise", 24, tint(WHITE, SECONDARY, opacity), "medium")
+def add_noise(s, t):
+    stack(s, COMPACT, 4)
+    noisy_y = COMPACT.rows[3]
+    # Introduce the noise once, as a vector. The same equation then settles
+    # beside the noisy sequence as its four positions become visible together.
+    center = (COLUMNS[0] + COLUMNS[-1]) / 2
+    start_x = center - math_mask(NOISY_INPUT).width / (2 * SCALE)
+    move = glide((t - 0.30) / 0.50)
     s.math(
-        202,
-        NOISE_Y,
-        r"\epsilon\sim\mathcal{N}(0,I)",
-        tint(WHITE, SECONDARY, opacity),
+        between(start_x, NOTE, move),
+        between(393, noisy_y, move),
+        NOISY_INPUT,
+        INK,
         "left",
     )
-    for i, x in enumerate(COLUMNS, 1):
-        s.math(x, NOISE_Y, rf"+\eta\epsilon_{{{i}}}", tint(WHITE, BLUE, opacity))
-
-
-def add_noise(s, t):
-    noisy = COMPACT.rows[3]
-    stack(s, COMPACT, 4)
-    noise_row(s, 1)
-    s.math(NOTE, noisy, NOISY_INPUT, INK, "left")
-    # The four observations move up together, meeting independent noise
-    # at the same height as the decoder's final denoising operation.
-    rise = ease((t - 0.14) / 0.36)
-    if 0 < rise < 1:
+    arrive = ease((t - 0.38) / 0.40)
+    if arrive:
         chip_row(
             s,
-            between(DATA_Y, NOISE_Y, rise),
-            "x",
-            SOURCE,
-            halo=True,
-            opacity=1 - ease((rise - 0.66) / 0.34),
-        )
-    emit = ease((t - 0.45) / 0.10)
-    if emit:
-        landing = glide((t - 0.52) / 0.31)
-        chip_row(
-            s,
-            between(NOISE_Y, noisy, landing),
+            between(noisy_y + 15, noisy_y, arrive),
             SYMBOLS[3],
             ACTIVE,
-            halo=landing < 1,
-            opacity=emit,
-            scale=between(0.85, 1, emit),
+            opacity=arrive,
+            scale=between(0.90, 1, arrive),
         )
 
 
@@ -374,13 +355,7 @@ def log_change(s, y, opacity):
 
 def refocus(s, block, t):
     previous = COMPACT if block == 2 else FOCUS[block + 1]
-    if block == 2:
-        # Fold the two operands into their sum before expanding the bottom bar.
-        noise_row(s, 1 - ease(t / 0.35))
-        travel = glide((t - 0.32) / 0.68)
-    else:
-        travel = glide(t)
-    layout = previous.move_to(FOCUS[block], travel)
+    layout = previous.move_to(FOCUS[block], glide(t))
     stack(s, layout, block + 1, glow=1 - ease(t))
     if block == 2:
         s.math(NOTE, layout.rows[3], NOISY_INPUT, INK, "left")
