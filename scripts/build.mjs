@@ -349,7 +349,7 @@ function buildIndex() {
     {
       name: "Training",
       file: "starflow-training",
-      description: 'Add a small amount of Gaussian noise to the data. Follow the decoding path in reverse, from the shallow blocks to the deep Transformer. Each block undoes the shifts and scales at all positions in parallel. The teal log-determinants and the Gaussian log density sum to the exact log likelihood of the noisy data, which training maximizes.'
+      description: 'Add a little Gaussian noise to the data and follow the decoding path in reverse. With the full sequence known, each block predicts all shifts and scales in parallel under its causal mask. The Gaussian log density plus the log-determinants of the encoding Jacobians (teal) gives the exact log likelihood that training maximizes.'
     },
     {
       name: "Sampling",
@@ -365,7 +365,7 @@ function buildIndex() {
           <h3 id="${id}-title">${name}</h3>
           <a href="${video}" target="_blank" rel="noopener" aria-label="Open ${name.toLowerCase()} video in a new tab">Open video <span aria-hidden="true">↗</span></a>
         </div>
-        <video id="${id}" width="2128" height="1040" controls muted loop playsinline preload="none" poster="${poster}" aria-labelledby="${id}-title" aria-describedby="${id}-caption">
+        <video id="${id}" width="2128" height="1040" controls muted loop playsinline preload="none" poster="${poster}" aria-labelledby="${id}-title" aria-describedby="starflow-mask ${id}-caption">
           <source src="${video}" type="video/mp4">
         </video>
         <div class="diagram-tools" hidden>
@@ -382,6 +382,11 @@ function buildIndex() {
         <h2 id="starflow-title">What is STARFlow?</h2>
         <p>STARFlow treats continuous data as a sequence of vectors. One deep autoregressive Transformer block and a few shallow blocks map that sequence to Gaussian noise. Running them in reverse generates a new sample.</p>
       </header>
+      <p class="diagram-key" id="starflow-mask">
+        <strong>Causal mask</strong>
+        <span>→ Left context</span>
+        <span>← Right context</span>
+      </p>
       <div class="starflow-diagrams">
         ${starflowDiagrams}
       </div>

@@ -14,7 +14,7 @@
   <link rel="icon" href="assets/img/portal/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/portal.css?v=8a7e31b837">
   <link rel="stylesheet" href="assets/css/portal-projects.css?v=d39d57123f">
-  <link rel="stylesheet" href="assets/css/portal-research.css?v=840c46168d">
+  <link rel="stylesheet" href="assets/css/portal-research.css?v=e9dd119e2a">
   <script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.removeAttribute("data-theme");}catch(e){}})();</script>
 </head>
 <body class="portal" id="top">
@@ -254,28 +254,33 @@
         <h2 id="starflow-title">What is STARFlow?</h2>
         <p>STARFlow treats continuous data as a sequence of vectors. One deep autoregressive Transformer block and a few shallow blocks map that sequence to Gaussian noise. Running them in reverse generates a new sample.</p>
       </header>
+      <p class="diagram-key" id="starflow-mask">
+        <strong>Causal mask</strong>
+        <span>→ Left context</span>
+        <span>← Right context</span>
+      </p>
       <div class="starflow-diagrams">
         <article class="starflow-diagram" aria-labelledby="starflow-training-title">
         <div class="diagram-heading">
           <h3 id="starflow-training-title">Training</h3>
-          <a href="assets/img/portal/starflow-training.mp4?v=77ad0c18e9" target="_blank" rel="noopener" aria-label="Open training video in a new tab">Open video <span aria-hidden="true">↗</span></a>
+          <a href="assets/img/portal/starflow-training.mp4?v=d11d7532b2" target="_blank" rel="noopener" aria-label="Open training video in a new tab">Open video <span aria-hidden="true">↗</span></a>
         </div>
-        <video id="starflow-training" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-training.webp?v=f83d7add25" aria-labelledby="starflow-training-title" aria-describedby="starflow-training-caption">
-          <source src="assets/img/portal/starflow-training.mp4?v=77ad0c18e9" type="video/mp4">
+        <video id="starflow-training" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-training.webp?v=dee0e91a89" aria-labelledby="starflow-training-title" aria-describedby="starflow-mask starflow-training-caption">
+          <source src="assets/img/portal/starflow-training.mp4?v=d11d7532b2" type="video/mp4">
         </video>
         <div class="diagram-tools" hidden>
           <button type="button" class="diagram-playback" aria-controls="starflow-training" aria-label="Play training video">Play</button>
           <button type="button" class="diagram-replay" aria-controls="starflow-training" aria-label="Replay training video">Replay</button>
         </div>
-        <p id="starflow-training-caption">Add a small amount of Gaussian noise to the data. Follow the decoding path in reverse, from the shallow blocks to the deep Transformer. Each block undoes the shifts and scales at all positions in parallel. The teal log-determinants and the Gaussian log density sum to the exact log likelihood of the noisy data, which training maximizes.</p>
+        <p id="starflow-training-caption">Add a little Gaussian noise to the data and follow the decoding path in reverse. With the full sequence known, each block predicts all shifts and scales in parallel under its causal mask. The Gaussian log density plus the log-determinants of the encoding Jacobians (teal) gives the exact log likelihood that training maximizes.</p>
       </article>
       <article class="starflow-diagram" aria-labelledby="starflow-sampling-title">
         <div class="diagram-heading">
           <h3 id="starflow-sampling-title">Sampling</h3>
-          <a href="assets/img/portal/starflow-sampling-wide.mp4?v=7c13d5745b" target="_blank" rel="noopener" aria-label="Open sampling video in a new tab">Open video <span aria-hidden="true">↗</span></a>
+          <a href="assets/img/portal/starflow-sampling-wide.mp4?v=7036ef01d2" target="_blank" rel="noopener" aria-label="Open sampling video in a new tab">Open video <span aria-hidden="true">↗</span></a>
         </div>
-        <video id="starflow-sampling" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-sampling-wide.webp?v=21d0ec6d7e" aria-labelledby="starflow-sampling-title" aria-describedby="starflow-sampling-caption">
-          <source src="assets/img/portal/starflow-sampling-wide.mp4?v=7c13d5745b" type="video/mp4">
+        <video id="starflow-sampling" width="2128" height="1040" controls muted loop playsinline preload="none" poster="assets/img/portal/starflow-sampling-wide.webp?v=0d136b66bf" aria-labelledby="starflow-sampling-title" aria-describedby="starflow-mask starflow-sampling-caption">
+          <source src="assets/img/portal/starflow-sampling-wide.mp4?v=7036ef01d2" type="video/mp4">
         </video>
         <div class="diagram-tools" hidden>
           <button type="button" class="diagram-playback" aria-controls="starflow-sampling" aria-label="Play sampling video">Play</button>

@@ -203,6 +203,19 @@
   margin-bottom: clamp(1.5rem, 3vw, 3rem);
 }
 .portal .starflow-layout > header p { max-width: 46ch; margin: 0; }
+.portal .diagram-key {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem clamp(.7rem, 1.5vw, 1.4rem);
+  margin: 0 0 .7rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.portal .diagram-key strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 380px) {
+  .portal .diagram-key strong { flex-basis: 100%; }
+}
 .portal .starflow-diagrams {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -243,6 +243,7 @@ AFFINE_Y = (73, 261, 291)
 NOISE_Y, DATA_Y, OBJECTIVE_Y = 391, 473, 426
 BASE_DENSITY = r"\log\mathcal{N}(\bm{z};0,I)"
 NOISY_INPUT = r"\tilde{\bm{x}}=\bm{x}+\eta\bm{\epsilon}"
+LOG_DET = r"\log|\det J_b|"
 
 
 def chip_row(s, y, symbol, style, **settings):
@@ -256,11 +257,23 @@ def start_chip(s, x, y, glow):
     s.text(x, y, "BOS", 19, ink, "medium", "mm")
 
 
+def causal_arrow(s, y, rightward, ink):
+    """Read left to right (or right to left), just as during decoding."""
+    tail, tip = (642, 713) if rightward else (713, 642)
+    step = 1 if rightward else -1
+    base = tip - 14 * step
+    left, right = sorted((tail, base + 5 * step))
+    s.rect(left, y - 1.75, right, y + 1.75, ink, 1.75)
+    head = [px(tip, y), px(base, y - 6.5), px(base + 3 * step, y), px(base, y + 6.5)]
+    s.draw.polygon(head, fill=ink)
+
+
 def stack(s, layout, filled_from, glow=0, reading=0):
     for block, color in enumerate(COLORS):
         top, height = layout.tops[block], layout.heights[block]
         left = SHALLOW_LEFT if block else LEFT
         s.rect(left, top, RIGHT, top + height, color, 7 if block else 8)
+        causal_arrow(s, top + height / 2, block != 1, NAVY if block else WHITE)
         if block == 0:
             size = between(23, 30, clamp((height - 30) / 61))
             s.text(
@@ -349,17 +362,14 @@ def add_noise(s, t):
         )
 
 
-def log_term(block):
-    return rf"\ell_{{{block+1}}}"
-
-
-def log_change(s, layout, block, opacity=1, detail=0):
-    # Since sigma is the decoding scale, encoding contributes -log(sigma).
-    y = layout.rows[block + 1]
-    s.math(NOTE, y, log_term(block), tint(WHITE, TEAL, opacity), "left")
-    if detail:
-        rhs = rf"=-\sum_{{i,d}}\log \sigma_{{{block+1},i,d}}"
-        s.math(NOTE + 34, y, rhs, tint(WHITE, INK, detail), "left")
+def log_change(s, y, opacity):
+    # J_b maps this block's inputs toward the Gaussian base. The diagonal
+    # entries are reciprocal decoding scales, since encoding divides by sigma.
+    s.math(NOTE, y, LOG_DET, tint(WHITE, TEAL, opacity), "left")
+    rhs_x = NOTE + math_mask(LOG_DET).width / SCALE + 7
+    s.math(
+        rhs_x, y, r"=-\sum_{i,d}\log\sigma_{b,i,d}", tint(WHITE, INK, opacity), "left"
+    )
 
 
 def refocus(s, block, t):
@@ -374,9 +384,8 @@ def refocus(s, block, t):
     stack(s, layout, block + 1, glow=1 - ease(t))
     if block == 2:
         s.math(NOTE, layout.rows[3], NOISY_INPUT, INK, "left")
-    for completed in range(block + 1, 3):
-        detail = 1 - ease(t) if completed == block + 1 else 0
-        log_change(s, layout, completed, detail=detail)
+    else:
+        log_change(s, layout.rows[block + 2], 1 - ease(t))
 
 
 def encode(s, block, t):
@@ -428,15 +437,13 @@ def encode(s, block, t):
             scale=between(0.85, 1, emit),
         )
 
-    for completed in range(block + 1, 3):
-        log_change(s, layout, completed)
     if block == 2 and t < 0.65:
         s.math(
             NOTE, from_y, NOISY_INPUT, tint(INK, WHITE, ease((t - 0.57) / 0.08)), "left"
         )
-    reveal = ease((t - 0.65) / 0.12)
+    reveal = ease((t - (0.65 if block == 2 else 0.42)) / 0.12)
     if reveal:
-        log_change(s, layout, block, reveal, reveal)
+        log_change(s, from_y, reveal)
 
 
 def likelihood(s, t):
@@ -445,8 +452,9 @@ def likelihood(s, t):
     stack(s, layout, 0, glow=1 - travel)
     if travel < 1:
         chip_row(s, layout.rows[0], "z", blend(ACTIVE, (WHITE, SECONDARY), travel))
-    # Assemble the likelihood below the stack. Echo each term in place
-    # so an equation never travels across the data it describes.
+    # Assemble the likelihood below the stack with one sum over the blocks.
+    if travel < 1:
+        log_change(s, layout.rows[1], 1 - travel)
     label = ease((t - 0.25) / 0.11)
     base = ease((t - 0.34) / 0.1)
     s.math(
@@ -469,22 +477,13 @@ def likelihood(s, t):
         )
         s.math(280, OBJECTIVE_Y, lhs, tint(WHITE, INK, label), "left")
         s.math(x_base, OBJECTIVE_Y, BASE_DENSITY, tint(WHITE, INK, base), "left")
-    first_plus = x_base + math_mask(BASE_DENSITY).width / SCALE + 9
-    for block in range(3):
-        add = ease((t - 0.43 - 0.075 * block) / 0.09)
-        log_change(
-            s, layout, block, 1 - 0.38 * add, detail=1 - travel if block == 0 else 0
+    add = ease((t - 0.43) / 0.13)
+    if add:
+        x = x_base + math_mask(BASE_DENSITY).width / SCALE + 9
+        s.math(x, OBJECTIVE_Y, "+", tint(WHITE, INK, add), "left")
+        s.math(
+            x + 27, OBJECTIVE_Y, r"\sum_{b}" + LOG_DET, tint(WHITE, TEAL, add), "left"
         )
-        if add:
-            x = first_plus + 59 * block
-            s.math(x, OBJECTIVE_Y, "+", tint(WHITE, INK, add), "left")
-            s.math(
-                x + 27,
-                OBJECTIVE_Y - 9 * (1 - add),
-                log_term(block),
-                tint(WHITE, TEAL, add),
-                "left",
-            )
 
 
 # Match the sampling loop length. Only the focus moves between passes.
