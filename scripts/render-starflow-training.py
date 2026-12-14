@@ -235,7 +235,7 @@ class Layout:
 # pose, chip centers, bar widths and focused bar heights match the decoder.
 COMPACT = Layout((25, 127, 231, 316), (52, 185, 265), (30, 20, 18))
 FOCUS = (
-    Layout((25, 331, 409, 485), (107, 360, 438), (188, 20, 18)),
+    Layout((25, 338, 416, 490), (107, 368, 443), (188, 20, 18)),
     Layout((31, 207, 387, 473), (62, 300, 421), (91, 32, 18)),
     Layout((25, 127, 231, 455), (52, 185, 352), (30, 20, 27)),
 )
@@ -363,45 +363,80 @@ def refocus(s, block, t):
         log_change(s, layout.rows[block + 2], 1 - ease(t))
 
 
-def noisy_input_path(s, from_y, middle, inverse, t):
-    """Bring the observed sequence and predicted parameters into the inverse."""
+def trace_arrow(s, corners, progress, color):
+    """Trace the input around the block, ending the line at its moving arrowhead."""
+    lengths = [math.dist(a, b) for a, b in zip(corners, corners[1:])]
+    remaining = progress * sum(lengths)
+    line = [corners[0]]
+    for start, end, length in zip(corners, corners[1:], lengths):
+        dx, dy = (end[0] - start[0]) / length, (end[1] - start[1]) / length
+        step = min(length, remaining)
+        x, y = start[0] + step * dx, start[1] + step * dy
+        line.append((x, y))
+        if remaining <= length:
+            break
+        remaining -= length
+    s.draw.line([px(*p) for p in line], fill=color, width=3 * SCALE, joint="curve")
+    depth = min(11, step)
+    base_x, base_y = x - depth * dx, y - depth * dy
+    s.draw.polygon(
+        [
+            px(x, y),
+            px(base_x - depth * 0.5 * dy, base_y + depth * 0.5 * dx),
+            px(base_x + depth * 0.5 * dy, base_y - depth * 0.5 * dx),
+        ],
+        fill=color,
+    )
+    return x, y
+
+
+def affine_input_path(s, block, expression_left, prefix, operand, inverse, t):
+    """Bring the four unshifted inputs and both causal parameter vectors into the inverse."""
     opacity = ease((t - 0.21) / 0.08) * (1 - ease((t - 0.72) / 0.10))
     if not opacity:
         return
 
-    chip_row(s, from_y, SYMBOLS[3], blend(REST, SOURCE, opacity))
+    layout = FOCUS[block]
+    from_y, middle = layout.rows[block + 1], AFFINE_Y[block]
+    top, height = layout.tops[block], layout.heights[block]
+    chip_row(s, from_y, SYMBOLS[block + 1], blend(REST, SOURCE, opacity))
     color = tint(WHITE, BLUE, opacity)
-    edge, join = from_y - 22, from_y - 45
+    edge, join = from_y - 22, max(from_y - 45, top + height + 7)
     stems = ease((t - 0.21) / 0.08)
     for x in COLUMNS:
         s.rect(x - 1.4, between(edge, join, stems), x + 1.4, edge, color, 1.4)
 
-    # Anchor the arrowhead under x in the actual TeX expression. Its shaft
-    # stays to the left of the lavender block; the block gets causal context.
-    expression_left = COLUMNS[0] - 38 - math_mask(inverse + "=").width / SCALE
-    operand = r"\tilde{\bm{x}}"
+    # The mask changes the origins of the parameter arrows, not the input values.
+    # Attach the bypass to the operand in the actual TeX equation on either side.
     operand_x = (
         expression_left
-        + (math_mask("(" + operand).width - math_mask(operand).width / 2) / SCALE
+        + (math_mask(prefix + "(" + operand).width - math_mask(operand).width / 2)
+        / SCALE
     )
+    on_left = block == 2
+    outer_x = operand_x if on_left else RIGHT + 23
+    source_x = COLUMNS[-1] if on_left else COLUMNS[0]
     sweep = ease((t - 0.25) / 0.13)
     if sweep:
-        s.rect(
-            between(COLUMNS[-1], operand_x, sweep),
-            join - 1.4,
-            COLUMNS[-1] + 1.4,
-            join + 1.4,
-            color,
-            1.4,
-        )
+        lo, hi = sorted((source_x, between(source_x, outer_x, sweep)))
+        s.rect(lo - 1.4, join - 1.4, hi + 1.4, join + 1.4, color, 1.4)
 
     rise = ease((t - 0.38) / 0.15)
     if rise:
-        tip = between(join, middle + 17, rise)
-        s.arrow(operand_x, join + 1, tip, color, 3, (13, 12))
+        if on_left:
+            x, tip = operand_x, between(join, middle + 17, rise)
+            s.arrow(x, join + 1, tip, color, 3, (13, 12))
+        else:
+            corners = [
+                (outer_x, join),
+                (outer_x, top - 8),
+                (operand_x, top - 8),
+                (operand_x, middle + 15),
+            ]
+            x, tip = trace_arrow(s, corners, rise, color)
         label = ease((t - 0.37) / 0.05) * (1 - ease((t - 0.51) / 0.04))
         if label:
-            s.math(operand_x, tip - 17, operand, tint(WHITE, BLUE, label))
+            s.math(x, tip - 17, operand, tint(WHITE, BLUE, label))
 
     # The per-position predictions form two vectors. Dock each at its own
     # operand at the same time as the separate data arrow reaches x.
@@ -409,13 +444,14 @@ def noisy_input_path(s, from_y, middle, inverse, t):
     if group:
         arrive = ease((t - 0.34) / 0.17)
         center = (COLUMNS[0] + COLUMNS[-1]) / 2
-        for term, prefix, offset in (
+        for term, term_prefix, offset in (
             (r"\bm{\mu}", "(" + operand + r"-\bm{\mu}", -20),
             (r"\bm{\sigma}", inverse, 20),
         ):
             end = (
                 expression_left
-                + (math_mask(prefix).width - math_mask(term).width / 2) / SCALE
+                + (math_mask(prefix + term_prefix).width - math_mask(term).width / 2)
+                / SCALE
             )
             s.math(
                 between(center + offset, end, arrive),
@@ -430,33 +466,21 @@ def encode(s, block, t):
     from_y, to_y = layout.rows[block + 1], layout.rows[block]
     top, height = layout.tops[block], layout.heights[block]
     middle = AFFINE_Y[block]
-    first = block == 2
     driver = (r"\bm{u}", r"\bm{v}", r"\tilde{\bm{x}}")[block]
     inverse = rf"({driver}-\bm{{\mu}})\oslash\bm{{\sigma}}"
-    if first:
-        cue = min(ease(t / 0.09), 1 - ease((t - 0.20) / 0.08))
-        params_end, equation_at, emit_at, lift_at, lift_duration = (
-            0.30,
-            0.51,
-            0.59,
-            0.75,
-            0.21,
-        )
+    if block == 2:
+        prefix, expression = "", inverse + "="
+        expression_left = COLUMNS[0] - 38 - math_mask(expression).width / SCALE
     else:
-        cue = min(ease(t / 0.09), 1 - ease((t - 0.37) / 0.18))
-        params_end, equation_at, emit_at, lift_at, lift_duration = (
-            0.37,
-            0.41,
-            0.41,
-            0.65,
-            0.26,
-        )
+        prefix, expression = "=", "=" + inverse
+        expression_left = COLUMNS[-1] + 38
+    cue = min(ease(t / 0.09), 1 - ease((t - 0.20) / 0.08))
     stack(s, layout, block + 1, reading=cue)
 
     # As in decoding, the BOS and shifted inputs predict mu and sigma.
     # In training they are all available at once, in the same causal order.
     shift = PITCH if block == 1 else -PITCH
-    params = min(ease((t - 0.12) / 0.11), 1 - ease((t - params_end) / 0.07))
+    params = min(ease((t - 0.12) / 0.11), 1 - ease((t - 0.30) / 0.07))
     for i, x in enumerate(COLUMNS, 1):
         start = x + shift
         if cue:
@@ -472,21 +496,17 @@ def encode(s, block, t):
                 tint(WHITE, BLUE, params),
             )
 
-    if first:
-        noisy_input_path(s, from_y, middle, inverse, t)
+    affine_input_path(s, block, expression_left, prefix, driver, inverse, t)
 
     # The inverse of mu + sigma * input. Show the vector operation beside
     # four blue result chips, then lift them into the preceding row.
-    equation = ease((t - equation_at) / 0.08)
+    equation = ease((t - 0.51) / 0.08)
     if equation:
-        ink = tint(WHITE, INK, equation * (1 - ease((t - lift_at) / 0.12)))
-        if block == 1:
-            s.math(COLUMNS[-1] + 38, middle, "=" + inverse, ink, "left")
-        else:
-            s.math(COLUMNS[0] - 38, middle, inverse + "=", ink, "right")
-    emit = ease((t - emit_at) / 0.08)
+        ink = tint(WHITE, INK, equation * (1 - ease((t - 0.75) / 0.12)))
+        s.math(expression_left, middle, expression, ink, "left")
+    emit = ease((t - 0.59) / 0.08)
     if emit:
-        travel = glide((t - lift_at) / lift_duration)
+        travel = glide((t - 0.75) / 0.21)
         chip_row(
             s,
             between(middle, to_y, travel),
