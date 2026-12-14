@@ -435,6 +435,9 @@ def affine_input_path(s, block, expression_left, prefix, operand, inverse, t):
             ]
             x, tip = trace_arrow(s, corners, rise, color)
         label = ease((t - 0.37) / 0.05) * (1 - ease((t - 0.51) / 0.04))
+        if not on_left:
+            # Let the arrow finish the turn alone while mu and sigma dock above it.
+            label *= ease((tip - top + 3) / 20)
         if label:
             s.math(x, tip - 17, operand, tint(WHITE, BLUE, label))
 
