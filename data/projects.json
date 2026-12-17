@@ -34,7 +34,6 @@
     "Language",
     "Multimodal",
     "Robotics",
-    "Theory",
     "Related"
   ],
   "projects": [
@@ -47,8 +46,7 @@
       "award": "Oral, top 1%",
       "year": 2025,
       "categories": [
-        "Image",
-        "Theory"
+        "Image"
       ],
       "featured": true,
       "image": "zhai2025normalizing.png",
@@ -153,8 +151,7 @@
       "venue": "arXiv 2026",
       "year": 2026,
       "categories": [
-        "Image",
-        "Theory"
+        "Image"
       ],
       "featured": false,
       "image": "nfm_example.png",
@@ -278,8 +275,7 @@
       "venue": "arXiv 2026",
       "year": 2026,
       "categories": [
-        "Image",
-        "Theory"
+        "Image"
       ],
       "featured": true,
       "image": "gu2026normalizing.jpeg",
@@ -410,8 +406,7 @@
       "venue": "arXiv 2026",
       "year": 2026,
       "categories": [
-        "Language",
-        "Theory"
+        "Language"
       ],
       "featured": false,
       "image": "N9yKdGkD9hF4vKUI.mp4",
