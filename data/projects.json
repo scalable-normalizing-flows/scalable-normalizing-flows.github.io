@@ -34,7 +34,7 @@
     "Language",
     "Multimodal",
     "Robotics",
-    "Related"
+    "Molecules"
   ],
   "projects": [
     {
@@ -433,7 +433,7 @@
       "related": true,
       "external": "https://doi.org/10.1016/j.neucom.2026.134978",
       "categories": [
-        "Related"
+        "Image"
       ]
     },
     {
@@ -446,7 +446,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2611.41893",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2611.41893"
@@ -462,7 +462,8 @@
       "related": true,
       "external": "https://arxiv.org/abs/2610.23653",
       "categories": [
-        "Related"
+        "Image",
+        "Multimodal"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2610.23653"
@@ -478,7 +479,8 @@
       "related": true,
       "external": "https://the-bose-lab.github.io/normalizing-flow-maps/",
       "categories": [
-        "Related"
+        "Image",
+        "Molecules"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2610.22711"
@@ -494,7 +496,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2609.31978",
       "categories": [
-        "Related"
+        "Molecules"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2609.31978"
@@ -510,7 +512,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2608.20208",
       "categories": [
-        "Related"
+        "Robotics"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2608.20208"
@@ -526,7 +528,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2606.26016",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2606.26016"
@@ -542,7 +544,7 @@
       "related": true,
       "external": "https://proceedings.mlr.press/v306/schopmans26a.html",
       "categories": [
-        "Related"
+        "Molecules"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2602.03729"
@@ -558,7 +560,7 @@
       "related": true,
       "external": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/8780dbea239de8fd1401f9ec6721608d-Abstract-Conference.html",
       "categories": [
-        "Related"
+        "Molecules"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2508.18175"
@@ -574,7 +576,7 @@
       "related": true,
       "external": "https://proceedings.mlr.press/v267/tan25a.html",
       "categories": [
-        "Related"
+        "Molecules"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2502.18462"
@@ -589,7 +591,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2510.23588",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2510.23588"
@@ -604,7 +606,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2512.04084",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2512.04084"
@@ -619,7 +621,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2512.10953",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2512.10953"
@@ -634,7 +636,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2605.18267",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2605.18267"
@@ -649,7 +651,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2511.22345",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2511.22345"
@@ -664,7 +666,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2505.12849",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2505.12849"
@@ -679,7 +681,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2505.24791",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2505.24791"
@@ -694,7 +696,9 @@
       "related": true,
       "external": "https://arxiv.org/abs/2411.19722",
       "categories": [
-        "Related"
+        "Image",
+        "Language",
+        "Multimodal"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2411.19722"
@@ -709,7 +713,7 @@
       "related": true,
       "external": "https://arxiv.org/abs/2412.15129",
       "categories": [
-        "Related"
+        "Image"
       ],
       "links": {
         "arxiv": "https://arxiv.org/abs/2412.15129"

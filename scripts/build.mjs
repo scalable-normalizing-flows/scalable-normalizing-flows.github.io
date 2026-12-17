@@ -260,9 +260,12 @@ function buildIndex() {
     : "";
   const gallery = hasPreviewPair ? cards.slice(2) : cards;
 
-  const filters = categories.map((category, index) =>
-    `<button type="button" class="filter-btn${index === 0 ? " active" : ""}" aria-pressed="${index === 0}" data-cat="${esc(category)}">${esc(category === "Related" ? "Related work" : category)}</button>`
-  ).join("");
+  const seriesTopics = new Set(byImportance.flatMap(p => p.categories));
+  const filters = categories.map(category => {
+    const all = category === "All";
+    const otherGroupsOnly = !all && !seriesTopics.has(category);
+    return `<button type="button" class="filter-btn${all ? " active" : ""}" aria-pressed="${all}" data-cat="${esc(category)}"${otherGroupsOnly ? " data-other-only hidden" : ""}>${esc(category)}</button>`;
+  }).join("");
 
   const foundations = projects.filter((p) => p.foundation).sort((a, b) => recency(a) - recency(b));
   const foundationStrip = `<section class="research-section" id="foundations" aria-labelledby="foundations-title">
@@ -288,7 +291,7 @@ function buildIndex() {
     const resources = LINK_ORDER.filter((key) => p.links?.[key] && p.links[key] !== projectUrl)
       .map((key) => `<a href="${p.links[key]}" target="_blank" rel="noopener">${LINK_LABEL[key]} <span aria-hidden="true">↗</span></a>`)
       .join("");
-    return `<li class="ritem publication-row" data-categories="${esc((p.categories || []).join(","))}">
+    return `<li class="ritem publication-row" data-categories="${esc((p.categories || []).join(","))}"${p.related ? " data-other-group hidden" : ""}>
       <div class="publication-venue">${esc(p.comingSoon ? "Forthcoming" : p.venue)}${p.award ? `<span>${esc(p.award)}</span>` : ""}</div>
       <div class="publication-text">
         <h3><a href="${projectUrl}"${target}>${esc(p.name)} <span class="publication-arrow" aria-hidden="true">${target ? "↗" : "→"}</span></a></h3>
@@ -466,10 +469,12 @@ ${foundationStrip}
   <div class="wrap">
     <header class="research-heading">
       <h2 id="publications-title">Publications</h2>
-      <p>Related work highlights papers on scalable normalizing flows from other research groups.</p>
     </header>
-    <div class="publication-filters" role="group" aria-label="Filter publications">${filters}</div>
-    <ol class="publications">
+    <div class="publication-controls">
+      <div class="publication-filters" role="group" aria-label="Filter publications">${filters}</div>
+      <label class="publication-switch"><input id="include-other-groups" type="checkbox" role="switch" aria-controls="publication-list" autocomplete="off"> Include work from other groups</label>
+    </div>
+    <ol class="publications" id="publication-list">
 ${items}
     </ol>
   </div>
@@ -484,7 +489,7 @@ ${items}
   </div>
 </footer>
 
-<script src="assets/js/filter.js"></script>
+<script src="${versionedAsset("assets/js/filter.js")}"></script>
 <script src="${versionedAsset("assets/js/portal.js")}"></script>
 <script src="assets/js/theme.js"></script>
 </body>

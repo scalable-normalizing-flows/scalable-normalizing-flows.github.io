@@ -16,7 +16,7 @@
   <link rel="icon" href="assets/img/portal/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/portal.css?v=8a7e31b837">
   <link rel="stylesheet" href="assets/css/portal-projects.css?v=d39d57123f">
-  <link rel="stylesheet" href="assets/css/portal-research.css?v=e9dd119e2a">
+  <link rel="stylesheet" href="assets/css/portal-research.css?v=6251f08eb6">
   <script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.removeAttribute("data-theme");}catch(e){}})();</script>
 </head>
 <body class="portal" id="top">
@@ -350,10 +350,12 @@
   <div class="wrap">
     <header class="research-heading">
       <h2 id="publications-title">Publications</h2>
-      <p>Related work highlights papers on scalable normalizing flows from other research groups.</p>
     </header>
-    <div class="publication-filters" role="group" aria-label="Filter publications"><button type="button" class="filter-btn active" aria-pressed="true" data-cat="All">All</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Image">Image</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Video">Video</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Language">Language</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Multimodal">Multimodal</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Robotics">Robotics</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Related">Related work</button></div>
-    <ol class="publications">
+    <div class="publication-controls">
+      <div class="publication-filters" role="group" aria-label="Filter publications"><button type="button" class="filter-btn active" aria-pressed="true" data-cat="All">All</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Image">Image</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Video">Video</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Language">Language</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Multimodal">Multimodal</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Robotics">Robotics</button><button type="button" class="filter-btn" aria-pressed="false" data-cat="Molecules" data-other-only hidden>Molecules</button></div>
+      <label class="publication-switch"><input id="include-other-groups" type="checkbox" role="switch" aria-controls="publication-list" autocomplete="off"> Include work from other groups</label>
+    </div>
+    <ol class="publications" id="publication-list">
 <li class="ritem publication-row" data-categories="Robotics,Multimodal">
       <div class="publication-venue">arXiv 2026</div>
       <div class="publication-text">
@@ -362,14 +364,14 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2612.16334" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">Neurocomputing 2026</div>
       <div class="publication-text">
         <h3><a href="https://doi.org/10.1016/j.neucom.2026.134978" target="_blank" rel="noopener">FasTARFlow <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
         <p>FasTARFlow: Distilling transformer-based autoregressive flows into fast inverse autoregressive models</p>
       </div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2026</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2611.41893" target="_blank" rel="noopener">FlowSplat <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -384,14 +386,14 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2611.33872" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image,Multimodal" data-other-group hidden>
       <div class="publication-venue">arXiv 2026</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2610.23653" target="_blank" rel="noopener">LILIE <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
         <p>A Language-Informed Loss for Visual Generation</p>
       </div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image,Molecules" data-other-group hidden>
       <div class="publication-venue">arXiv 2026</div>
       <div class="publication-text">
         <h3><a href="https://the-bose-lab.github.io/normalizing-flow-maps/" target="_blank" rel="noopener">Normalizing Flow Maps <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -399,21 +401,21 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2610.22711" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Molecules" data-other-group hidden>
       <div class="publication-venue">arXiv 2026</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2609.31978" target="_blank" rel="noopener">NF²M <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
         <p>Bridging Stochastic Flow Maps and Boltzmann Generators with Normalizing Flows</p>
       </div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Robotics" data-other-group hidden>
       <div class="publication-venue">arXiv 2026</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2608.20208" target="_blank" rel="noopener">RoMAN-Flow <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
         <p>RoMAN-Flow: Taming Autoregressive Normalizing Flows for Offline Reinforcement Learning in Robotic Manipulation</p>
       </div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">ECCV 2026</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2606.26016" target="_blank" rel="noopener">MIMFlow <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -428,7 +430,7 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2606.06447" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2026</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2605.18267" target="_blank" rel="noopener">SRC-Flow <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -467,7 +469,7 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2603.09014" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Molecules" data-other-group hidden>
       <div class="publication-venue">ICML 2026</div>
       <div class="publication-text">
         <h3><a href="https://proceedings.mlr.press/v306/schopmans26a.html" target="_blank" rel="noopener">Off-Policy Log-Dispersion Regularization <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -475,7 +477,7 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2602.03729" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2025</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2512.10953" target="_blank" rel="noopener">Bidirectional NF <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -490,14 +492,14 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2512.07829" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2025</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2512.04084" target="_blank" rel="noopener">SimFlow <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
         <p>SimFlow: Simplified and End-to-End Training of Latent Normalizing Flows</p>
       </div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2025</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2511.22345" target="_blank" rel="noopener">Flowing Backwards <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -512,14 +514,14 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2511.20462" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a><a href="https://github.com/apple/ml-starflow" target="_blank" rel="noopener">Code <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2025</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2510.23588" target="_blank" rel="noopener">FARMER <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
         <p>FARMER: Flow AutoRegressive Transformer over Pixels</p>
       </div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Molecules" data-other-group hidden>
       <div class="publication-venue">NeurIPS 2025</div>
       <div class="publication-text">
         <h3><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/8780dbea239de8fd1401f9ec6721608d-Abstract-Conference.html" target="_blank" rel="noopener">PROSE <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -543,21 +545,21 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2506.06276" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a><a href="https://github.com/apple/ml-starflow" target="_blank" rel="noopener">Code <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2025</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2505.24791" target="_blank" rel="noopener">Selective Jacobi <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
         <p>Inference Acceleration of Autoregressive Normalizing Flows by Selective Jacobi Decoding</p>
       </div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2025</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2505.12849" target="_blank" rel="noopener">GS-Jacobi <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
         <p>Accelerate TarFlow Sampling with GS-Jacobi Iteration</p>
       </div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Molecules" data-other-group hidden>
       <div class="publication-venue">ICML 2025</div>
       <div class="publication-text">
         <h3><a href="https://proceedings.mlr.press/v267/tan25a.html" target="_blank" rel="noopener">Sequential Boltzmann Generators <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -565,7 +567,7 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2502.18462" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image" data-other-group hidden>
       <div class="publication-venue">arXiv 2024</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2412.15129" target="_blank" rel="noopener">Jet <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -580,7 +582,7 @@
       </div>
       <div class="publication-links"><a href="https://arxiv.org/abs/2412.06329" target="_blank" rel="noopener">arXiv <span aria-hidden="true">↗</span></a><a href="https://github.com/apple/ml-tarflow" target="_blank" rel="noopener">Code <span aria-hidden="true">↗</span></a></div>
     </li>
-<li class="ritem publication-row" data-categories="Related">
+<li class="ritem publication-row" data-categories="Image,Language,Multimodal" data-other-group hidden>
       <div class="publication-venue">arXiv 2024</div>
       <div class="publication-text">
         <h3><a href="https://arxiv.org/abs/2411.19722" target="_blank" rel="noopener">JetFormer <span class="publication-arrow" aria-hidden="true">↗</span></a></h3>
@@ -600,7 +602,7 @@
   </div>
 </footer>
 
-<script src="assets/js/filter.js"></script>
+<script src="assets/js/filter.js?v=f3643dac41"></script>
 <script src="assets/js/portal.js?v=a80686ef0e"></script>
 <script src="assets/js/theme.js"></script>
 </body>

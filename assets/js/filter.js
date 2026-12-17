@@ -1,30 +1,34 @@
-// Category filter for the "Discover the Research" list on the portal page.
+// Filter Publications by topic. Other groups' papers are opt-in on each visit.
 (function () {
-  const buttons = document.querySelectorAll(".filter-btn");
-  const items = document.querySelectorAll(".ritem");
-  if (!buttons.length) return;
+  const includeOthers = document.getElementById("include-other-groups");
+  if (!includeOthers) return;
+  const buttons = document.querySelectorAll(".publication-filters [data-cat]");
+  const rows = document.querySelectorAll("#publication-list .publication-row");
+  const all = document.querySelector('.publication-filters [data-cat="All"]');
+  let active = all;
 
-  function apply(cat) {
-    items.forEach((it) => {
-      const cats = (it.dataset.categories || "").split(",");
-      // "All" shows the user's own work only — community "Related" work appears
-      // exclusively under its own tab.
-      const show = cat === "All" ? !cats.includes("Related") : cats.includes(cat);
-      it.classList.toggle("hidden", !show);
-    });
+  function render() {
+    if (!includeOthers.checked && active.hasAttribute("data-other-only")) active = all;
+    for (const button of buttons) {
+      button.hidden = button.hasAttribute("data-other-only") && !includeOthers.checked;
+      const selected = button === active;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    }
+    for (const row of rows) {
+      const inScope = includeOthers.checked || !row.hasAttribute("data-other-group");
+      const matchesTopic = active === all || row.dataset.categories.split(",").includes(active.dataset.cat);
+      row.hidden = !(inScope && matchesTopic);
+    }
   }
 
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      buttons.forEach((b) => {
-        b.classList.toggle("active", b === btn);
-        b.setAttribute("aria-pressed", String(b === btn));
-      });
-      apply(btn.dataset.cat);
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      active = button;
+      render();
     });
-  });
-
-  // Apply the active filter on load (so "All" hides Related from the start).
-  const active = document.querySelector(".filter-btn.active");
-  apply(active ? active.dataset.cat : "All");
+  }
+  includeOthers.checked = false;
+  includeOthers.addEventListener("change", render);
+  render();
 })();
