@@ -1,9 +1,6 @@
 # Scalable Normalizing Flows — research portal
 
-A static, Cambrian-style dark portal introducing the **Scalable Normalizing Flows** research
-line (TARFlow → STARFlow → STARFlow-V → iTARFlow, NFM, STARFlow2, NTM, …). Each project is a
-clickable card that opens its own full academic project page; STARFlow-V links out to its
-existing site (https://starflow-v.github.io), and NF-CoT is a "coming soon" placeholder.
+The [Scalable Normalizing Flows portal](https://scalable-normalizing-flows.github.io/) collects the research projects in this series. The [STARFlow-V project page](https://scalable-normalizing-flows.github.io/starflow-v/) and its videos are hosted in this repository.
 
 ## How it works
 

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
+const SITE_URL = "https://scalable-normalizing-flows.github.io";
 const data = JSON.parse(readFileSync(join(ROOT, "data", "projects.json"), "utf8"));
 const { site, categories } = data;
 // `hidden: true` projects are excluded from the block grid, timeline, and page generation.
@@ -109,7 +110,7 @@ function authorsHTML(s = "") {
 }
 
 // ---------- shared chrome ----------
-function head(title, cssPrefix, extraCss = "") {
+function head(title, cssPrefix, canonicalPath, extraCss = "") {
   const portal = cssPrefix === "";
   const fonts = portal
     ? '<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>'
@@ -122,6 +123,8 @@ function head(title, cssPrefix, extraCss = "") {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
+  <link rel="canonical" href="${SITE_URL}${canonicalPath}">
+  <meta property="og:url" content="${SITE_URL}${canonicalPath}">
   ${fonts}
   <link rel="stylesheet" href="${cssPrefix}assets/css/style.css">${extraCss}
   <script>(function(){try{var t=localStorage.getItem("theme");${theme}}catch(e){}})();</script>
@@ -409,7 +412,7 @@ function buildIndex() {
   <meta name="description" content="${esc(site.subtitle)}">
   <meta property="og:title" content="${esc(site.title)}">
   <meta property="og:description" content="${esc(site.subtitle)}">
-  <meta property="og:image" content="https://starflow-v.github.io/assets/img/portal/manifold.webp">
+  <meta property="og:image" content="${SITE_URL}/assets/img/portal/manifold.webp">
   <meta name="theme-color" content="#0a0a10">
   <link rel="icon" href="assets/img/portal/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${versionedAsset("assets/css/portal.css")}">
@@ -417,7 +420,7 @@ function buildIndex() {
   <link rel="stylesheet" href="${versionedAsset("assets/css/portal-research.css")}">`;
   const html = `<!doctype html>
 <html lang="en" data-theme="light">
-${head(`${site.title} — ${site.tagline}`, "", portalHead)}
+${head(`${site.title} — ${site.tagline}`, "", "/", portalHead)}
 <body class="portal" id="top">
 ${portalNav()}
 <main>
@@ -663,7 +666,7 @@ ${secNav}
 
   const html = `<!doctype html>
 <html lang="en">
-${head(`${p.name} — Scalable Normalizing Flows`, prefix, extraCss)}
+${head(`${p.name} — Scalable Normalizing Flows`, prefix, `/projects/${p.id}/`, extraCss)}
 <body>
 ${nav(prefix)}
 ${body}
