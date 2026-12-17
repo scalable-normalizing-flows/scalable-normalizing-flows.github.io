@@ -428,6 +428,164 @@
       "size": "sm"
     },
     {
+      "id": "fastarflow",
+      "name": "FasTARFlow",
+      "title": "FasTARFlow: Distilling transformer-based autoregressive flows into fast inverse autoregressive models",
+      "authors": "Kai Yamashita, Shohei Taniguchi, Masahiro Suzuki, Yutaka Matsuo",
+      "venue": "Neurocomputing 2026",
+      "year": 2026,
+      "month": 12,
+      "related": true,
+      "external": "https://doi.org/10.1016/j.neucom.2026.134978",
+      "categories": [
+        "Related"
+      ]
+    },
+    {
+      "id": "flowsplat",
+      "name": "FlowSplat",
+      "title": "FlowSplat: Global Gaussian Allocation for Sparse-View Reconstruction Using Normalizing Flows",
+      "authors": "Guy Levy, Dana Cohen-Bar, Dor Verbin, Or Patashnik, Daniel Cohen-Or",
+      "venue": "arXiv 2026",
+      "year": 2026,
+      "related": true,
+      "external": "https://arxiv.org/abs/2611.41893",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2611.41893"
+      }
+    },
+    {
+      "id": "lilie",
+      "name": "LILIE",
+      "title": "A Language-Informed Loss for Visual Generation",
+      "authors": "Suchir Agarwal, Keshigeyan Chandrasegaran, Ziyu Chen, Kyle Sargent, Juan Carlos Niebles, Li Fei-Fei, Jiajun Wu",
+      "venue": "arXiv 2026",
+      "year": 2026,
+      "related": true,
+      "external": "https://arxiv.org/abs/2610.23653",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2610.23653"
+      }
+    },
+    {
+      "id": "normalizing-flow-maps",
+      "name": "Normalizing Flow Maps",
+      "title": "Normalizing Flow Maps",
+      "authors": "Francesco M. Ruscio, Timothy James Hitge, Fred Zhangzhi Peng, Danyal Rehman, Zander W. Blasingame, Nicholas M. Boffi, Michael M. Bronstein, Alexander Tong, Avishek Joey Bose",
+      "venue": "arXiv 2026",
+      "year": 2026,
+      "related": true,
+      "external": "https://the-bose-lab.github.io/normalizing-flow-maps/",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2610.22711"
+      }
+    },
+    {
+      "id": "nf2m",
+      "name": "NF²M",
+      "title": "Bridging Stochastic Flow Maps and Boltzmann Generators with Normalizing Flows",
+      "authors": "Louis Grenioux, RuiKang OuYang, Luhuan Wu",
+      "venue": "arXiv 2026",
+      "year": 2026,
+      "related": true,
+      "external": "https://arxiv.org/abs/2609.31978",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2609.31978"
+      }
+    },
+    {
+      "id": "roman-flow",
+      "name": "RoMAN-Flow",
+      "title": "RoMAN-Flow: Taming Autoregressive Normalizing Flows for Offline Reinforcement Learning in Robotic Manipulation",
+      "authors": "Shaoxuan Wang, Guangting Zheng, Rui Huang, Zhipeng Tang, Sha Zhang, Jiajun Deng, Yanyong Zhang",
+      "venue": "arXiv 2026",
+      "year": 2026,
+      "related": true,
+      "external": "https://arxiv.org/abs/2608.20208",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2608.20208"
+      }
+    },
+    {
+      "id": "mimflow",
+      "name": "MIMFlow",
+      "title": "MIMFlow: Integrating Masked Image Modeling with Normalizing Flows for End-to-End Image Generation",
+      "authors": "Yang Chen, Xiaowei Xu, Shuai Wang, Xinwen Zhang, Qiushi Guo, Tiezheng Ge, Limin Wang",
+      "venue": "ECCV 2026",
+      "year": 2026,
+      "related": true,
+      "external": "https://arxiv.org/abs/2606.26016",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2606.26016"
+      }
+    },
+    {
+      "id": "log-dispersion",
+      "name": "Off-Policy Log-Dispersion Regularization",
+      "title": "Efficient Training of Boltzmann Generators Using Off-Policy Log-Dispersion Regularization",
+      "authors": "Henrik Schopmans, Christopher von Klitzing, Pascal Friederich",
+      "venue": "ICML 2026",
+      "year": 2026,
+      "related": true,
+      "external": "https://proceedings.mlr.press/v306/schopmans26a.html",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2602.03729"
+      }
+    },
+    {
+      "id": "prose",
+      "name": "PROSE",
+      "title": "Amortized Sampling with Transferable Normalizing Flows",
+      "authors": "Charlie B. Tan, Majdi Hassan, Leon Klein, Saifuddin Syed, Dominique Beaini, Michael Bronstein, Alexander Tong, Kirill Neklyudov",
+      "venue": "NeurIPS 2025",
+      "year": 2025,
+      "related": true,
+      "external": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/8780dbea239de8fd1401f9ec6721608d-Abstract-Conference.html",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2508.18175"
+      }
+    },
+    {
+      "id": "sbg",
+      "name": "Sequential Boltzmann Generators",
+      "title": "Scalable Equilibrium Sampling with Sequential Boltzmann Generators",
+      "authors": "Charlie B. Tan, Joey Bose, Chen Lin, Leon Klein, Michael M. Bronstein, Alexander Tong",
+      "venue": "ICML 2025",
+      "year": 2025,
+      "related": true,
+      "external": "https://proceedings.mlr.press/v267/tan25a.html",
+      "categories": [
+        "Related"
+      ],
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2502.18462"
+      }
+    },
+    {
       "id": "farmer",
       "name": "FARMER",
       "title": "FARMER: Flow AutoRegressive Transformer over Pixels",

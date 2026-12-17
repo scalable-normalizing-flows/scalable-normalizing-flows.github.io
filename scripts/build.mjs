@@ -30,11 +30,11 @@ function versionedAsset(path) {
 // Recency key: arXiv ids encode YYMM in the first 4 digits and a submission
 // sequence after the dot (e.g. 2605.08078). We fold both into one comparable
 // number (YYMM + .sequence) so same-month papers order by submission too.
-// No arXiv link (e.g. "coming soon") falls back to the year alone.
+// For papers without an arXiv ID, use their publication month when available.
 function recency(p) {
   const m = p.links && p.links.arxiv && p.links.arxiv.match(/abs\/(\d{2})(\d{2})\.(\d+)/);
   if (m) return Number(m[1]) * 100 + Number(m[2]) + Number("0." + m[3]);
-  return ((p.year || 2000) - 2000) * 100;
+  return ((p.year || 2000) - 2000) * 100 + (p.month || 0);
 }
 const byNewest = (a, b) => recency(b) - recency(a);
 
@@ -261,7 +261,7 @@ function buildIndex() {
   const gallery = hasPreviewPair ? cards.slice(2) : cards;
 
   const filters = categories.map((category, index) =>
-    `<button type="button" class="filter-btn${index === 0 ? " active" : ""}" aria-pressed="${index === 0}" data-cat="${esc(category)}">${esc(category)}</button>`
+    `<button type="button" class="filter-btn${index === 0 ? " active" : ""}" aria-pressed="${index === 0}" data-cat="${esc(category)}">${esc(category === "Related" ? "Related work" : category)}</button>`
   ).join("");
 
   const foundations = projects.filter((p) => p.foundation).sort((a, b) => recency(a) - recency(b));
@@ -466,7 +466,7 @@ ${foundationStrip}
   <div class="wrap">
     <header class="research-heading">
       <h2 id="publications-title">Publications</h2>
-      <p>Browse the research by modality, or explore related work from the community.</p>
+      <p>Related work highlights papers on scalable normalizing flows from other research groups.</p>
     </header>
     <div class="publication-filters" role="group" aria-label="Filter publications">${filters}</div>
     <ol class="publications">
