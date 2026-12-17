@@ -446,7 +446,7 @@
   grid-template-columns: minmax(96px, .24fr) minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 20px;
-  padding: 20px 0;
+  padding: 20px clamp(10px, 1.2vw, 18px);
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
@@ -454,6 +454,13 @@
   color: var(--ink);
   transform: none;
   box-shadow: none;
+}
+.portal .publication-row[data-other-group] {
+  background-color: var(--surface);
+  background-color: color-mix(in srgb, var(--paper) 88%, var(--ink));
+}
+.portal .publication-row[data-other-group] a:hover {
+  color: color-mix(in srgb, var(--accent) 84%, var(--ink));
 }
 .portal .ritem.publication-row[hidden], .portal .publication-filters [hidden] { display: none; }
 .portal .publication-venue span { display: block; margin-top: 3px; }
